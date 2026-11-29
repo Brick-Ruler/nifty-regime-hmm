@@ -351,7 +351,7 @@
   "equity_pnl_pct": 2.38,
   "total_account_nav": 102341.4,
   "weekend_sentinel": {
-    "timestamp": "2026-11-28 16:31:16 IST",
+    "timestamp": "2026-11-30 03:52:38 IST",
     "risk_flag": "ELEVATED_CAUTION",
     "action_directive": "MONITOR_MONDAY_OPEN",
     "reasons": [
@@ -385,8 +385,8 @@
       },
       "USD / INR": {
         "symbol": "INR=X",
-        "price": 92.99,
-        "chg_pct": 0.34
+        "price": 92.98,
+        "chg_pct": 0.33
       }
     }
   },
