@@ -17,10 +17,10 @@
     "last_rebalance_date": "2026-11-18"
   },
   "liquid_cash_buffer": 0.0,
-  "cash_buffer": 1779.4,
-  "equity_value": 100562.0,
-  "total_portfolio_value": 102341.4,
-  "cumulative_friction_paid": 0.0,
+  "cash_buffer": 164.29,
+  "equity_value": 102324.2,
+  "total_portfolio_value": 102488.49,
+  "cumulative_friction_paid": 1.61,
   "holdings": {
     "PERSISTENT.NS": {
       "name": "Persistent Systems",
@@ -71,31 +71,31 @@
       "name": "Federal Bank",
       "basket": "AGGRESSIVE",
       "sector": "Financials & Banking",
-      "shares": 34,
-      "buy_price": 360.35,
-      "cmp": 359.7,
-      "current_value": 12229.8,
+      "shares": 36,
+      "buy_price": 360.51,
+      "cmp": 363.25,
+      "current_value": 13077.0,
       "prev_close": 356.85,
       "day_change_pct": 0.8,
       "day_pnl": 96.9,
-      "unrealized_pnl": -22.1,
-      "unrealized_pnl_pct": -0.18,
-      "invested_cost": 12251.9
+      "unrealized_pnl": 98.6,
+      "unrealized_pnl_pct": 0.76,
+      "invested_cost": 12978.4
     },
     "INDHOTEL.NS": {
       "name": "Indian Hotels (Tata)",
       "basket": "AGGRESSIVE",
       "sector": "Hospitality & Services",
-      "shares": 14,
-      "buy_price": 875.05,
-      "cmp": 885.0,
-      "current_value": 12390.0,
+      "shares": 15,
+      "buy_price": 875.85,
+      "cmp": 887.0,
+      "current_value": 13305.0,
       "prev_close": 886.68,
       "day_change_pct": -0.19,
       "day_pnl": -23.52,
-      "unrealized_pnl": 139.3,
-      "unrealized_pnl_pct": 1.14,
-      "invested_cost": 12250.7
+      "unrealized_pnl": 167.3,
+      "unrealized_pnl_pct": 1.27,
+      "invested_cost": 13137.7
     },
     "EIHOTEL.NS": {
       "name": "EIH Ltd (Oberoi)",
@@ -260,6 +260,28 @@
       "date": "2026-11-18 16:30",
       "action": "PORTFOLIO_INIT_V2",
       "note": "Initial allocation of Rs. 1 Lakh into 8 Institutional Aggressive Champions (12.5% each)"
+    },
+    {
+      "date": "2026-11-30 14:29",
+      "action": "CASH_DEPLOYMENT_COMBO_A",
+      "orders": [
+        {
+          "ticker": "INDHOTEL.NS",
+          "action": "BUY_OPEN_SWEEP",
+          "shares": 1,
+          "price": 887.0,
+          "value": 887.0
+        },
+        {
+          "ticker": "FEDERALBNK.NS",
+          "action": "BUY_OPEN_SWEEP",
+          "shares": 2,
+          "price": 363.25,
+          "value": 726.5
+        }
+      ],
+      "fee": 1.61,
+      "remaining_cash": 164.29
     }
   ],
   "history": [
@@ -345,11 +367,11 @@
     "vix_cmp": 16.5,
     "model_thinking": "Hamilton forward filter indicates 89.4% Calm Bull confidence. With 20-day realized volatility (19.3%) safely under the 21.0% target, the system maintains 100% equity concentration in the 8 Aggressive Champions with zero cash drag."
   },
-  "invested_equity_cost": 98220.6,
-  "current_equity_value": 100562.0,
-  "equity_pnl": 2341.4,
-  "equity_pnl_pct": 2.38,
-  "total_account_nav": 102341.4,
+  "invested_equity_cost": 99834.1,
+  "current_equity_value": 102324.2,
+  "equity_pnl": 2490.1,
+  "equity_pnl_pct": 2.49,
+  "total_account_nav": 102488.49,
   "weekend_sentinel": {
     "timestamp": "2026-11-30 03:52:38 IST",
     "risk_flag": "ELEVATED_CAUTION",
@@ -391,7 +413,7 @@
     }
   },
   "pending_cash_deployment": {
-    "status": "PENDING_NEXT_OPEN",
+    "status": "EXECUTED",
     "strategy": "COMBO_A",
     "execute_on_or_after": "2026-11-30",
     "created_at": "2026-11-28 17:16:00 IST",
@@ -403,6 +425,23 @@
       {
         "symbol": "FEDERALBNK.NS",
         "shares": 2
+      }
+    ],
+    "executed_at": "2026-11-30 14:29",
+    "fills": [
+      {
+        "ticker": "INDHOTEL.NS",
+        "action": "BUY_OPEN_SWEEP",
+        "shares": 1,
+        "price": 887.0,
+        "value": 887.0
+      },
+      {
+        "ticker": "FEDERALBNK.NS",
+        "action": "BUY_OPEN_SWEEP",
+        "shares": 2,
+        "price": 363.25,
+        "value": 726.5
       }
     ]
   },
