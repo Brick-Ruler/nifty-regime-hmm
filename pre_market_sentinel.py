@@ -217,9 +217,28 @@ def run_premarket_sentinel():
     pnl_class = "text-green" if net_pnl >= 0 else "text-red"
     pnl_sign = "+" if net_pnl >= 0 else ""
 
-    # 3. Company Disclosures & News Filter (8 Active Champions + 8 Fortresses)
+    # 3. Company Disclosures & News Filter (All Currently Active Holdings)
     print("Running Corporate Announcement & News Sentinel across Portfolio...")
-    active_tickers = [s for s in AGG_STOCKS]
+    holdings_map = ledger.get('holdings', {})
+    active_tickers = [s for s in (AGG_STOCKS + DEF_STOCKS) if holdings_map.get(s[0], {}).get('shares', 0) > 0]
+    if not active_tickers:
+        active_tickers = [s for s in AGG_STOCKS]
+
+    active_regime = ledger.get('active_regime', 'AGGRESSIVE GROWTH')
+    active_count = len(active_tickers)
+    cash_pct = round((cash_buffer / account_nav) * 100.0, 2) if account_nav > 0 else 0.0
+    regime_badge_text = f"{active_count} STOCKS • {active_regime}"
+    eq_w_pct = ledger.get('regime_intel', {}).get('equity_weight_pct', 100.0)
+    if eq_w_pct < 99.9:
+        regime_badge_text += f" ({eq_w_pct:.0f}% EQ)"
+
+    wk_sent = ledger.get('weekend_sentinel', {})
+    wk_ts = wk_sent.get('timestamp', '')
+    wk_flag = wk_sent.get('risk_flag', 'NOMINAL')
+    if datetime.now().weekday() == 0 and wk_flag != 'NOMINAL':
+        weekend_status_line = f"<code>{wk_flag}</code> (from {wk_ts})"
+    else:
+        weekend_status_line = f"<code>NOMINAL</code> (Active Regime: {active_regime})"
 
     red_alerts = []
     amber_updates = []
@@ -254,7 +273,7 @@ def run_premarket_sentinel():
         corp_items_html += "</div>"
     else:
         corp_status_header = "<span style='color: #16a34a; font-weight: 800;'>🟢 Clean (Zero Material Disclosures)</span>"
-        corp_items_html = "<div style='font-size: 12px; color: #475569; margin-top: 6px;'>All 8 portfolio companies vetted clean overnight across stock exchange filings (Zero statutory auditor resignations, SEBI probes, or promoter pledge alerts).</div>"
+        corp_items_html = f"<div style='font-size: 12px; color: #475569; margin-top: 6px;'>All {active_count} active portfolio companies vetted clean overnight across stock exchange filings (Zero statutory auditor resignations, SEBI probes, or promoter pledge alerts).</div>"
 
     if amber_updates:
         corp_items_html += "<div style='margin-top: 8px; font-size: 12px; color: #334155;'><strong style='color: #d97706;'>Operational Disclosures:</strong><br>"
@@ -297,13 +316,13 @@ def run_premarket_sentinel():
             <div class="card">
                 <div class="card-title">
                     <span>1. Portfolio Status (Heading into Open)</span>
-                    <span style="font-size: 11px; color: #6d28d9; font-weight: 700;">8 CHAMPIONS (100% EQUITY)</span>
+                    <span style="font-size: 11px; color: #6d28d9; font-weight: 700;">{regime_badge_text}</span>
                 </div>
                 <div class="grid-4">
                     <div class="stat-box">
                         <div class="val-sub">Invested Basis</div>
                         <div class="val-large">Rs. {invested_cost:,.2f}</div>
-                        <div class="val-sub">8 Stocks Cost</div>
+                        <div class="val-sub">{active_count} Active Stocks Cost</div>
                     </div>
                     <div class="stat-box">
                         <div class="val-sub">Current Equity Value</div>
@@ -313,7 +332,7 @@ def run_premarket_sentinel():
                     <div class="stat-box">
                         <div class="val-sub">Cash Buffer</div>
                         <div class="val-large" style="color: #2563eb;">Rs. {cash_buffer:,.2f}</div>
-                        <div class="val-sub">1.8% Liquid Cash</div>
+                        <div class="val-sub">{cash_pct:.2f}% Liquid Cash</div>
                     </div>
                     <div class="stat-box">
                         <div class="val-sub">Account NAV</div>
@@ -346,7 +365,7 @@ def run_premarket_sentinel():
             <div class="card">
                 <div class="card-title">4. Tactical Strategy for Today</div>
                 <div style="font-size: 13px; line-height: 1.6; color: #334155;">
-                    • <strong>Weekend / Overnight Risk Flag (Alert-Only):</strong> <code>{ledger.get('weekend_sentinel', {}).get('risk_flag', 'NOMINAL')}</code><br>
+                    • <strong>Weekend / Overnight Risk Flag (Alert-Only):</strong> {weekend_status_line}<br>
                     • <strong>Opening Execution (09:15 AM IST):</strong> {'Queued Cash Deployment: <strong>1 × INDHOTEL + 2 × FEDERALBNK</strong> at Monday open.' if ledger.get('pending_cash_deployment', {}).get('status') == 'PENDING_NEXT_OPEN' else 'Zero automated morning trading (whipsaw protection active). Read-only surveillance only.'}<br>
                     • <strong>Decision Milestone (03:15 PM IST):</strong> Single unified Hamilton Markov Regime evaluation and 21.0% Volatility Target on confirmed closing liquidity.
                 </div>

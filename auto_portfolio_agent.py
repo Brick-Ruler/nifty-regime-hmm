@@ -609,7 +609,7 @@ def run_eod_agent():
             f"Allocation: <strong>{new_eq_w*100:.1f}% Fortresses / {new_cash_w*100:.1f}% Liquid Cash</strong>."
         )
         reasoning_points.append(
-            "<strong>Broadened Defense Active (16 Stocks):</strong> 80% concentrated into 8 Defensive Fortresses (Abbott, Torrent, Colgate, Dabur) to prevent drawdown."
+            "<strong>Broadened Defense Active (16 Stocks):</strong> Balanced ~50% across Aggressive Champions and ~50% into 8 Defensive Fortresses (Colgate, GSK Pharma, Marico, Torrent Pharma, Kansai, MGL, Coromandel, Petronet) to cushion drawdown."
         )
 
     # 5. Mark to Market (Pure Equity Accounting Convention)
@@ -796,7 +796,7 @@ def run_eod_agent():
         ledger['total_portfolio_value'] = round(recalc_eq_val + ledger['cash_buffer'], 2)
         ledger['total_account_nav'] = ledger['total_portfolio_value']
 
-        # Sync email display variables with post-rebalance totals
+        # Sync email display variables & active_stock_movers with post-rebalance totals
         total_invested_cost = ledger['invested_equity_cost']
         total_equity_value = ledger['current_equity_value']
         net_equity_pnl = ledger['equity_pnl']
@@ -804,6 +804,22 @@ def run_eod_agent():
         cash_buffer = ledger['cash_buffer']
         total_account_nav = ledger['total_account_nav']
         account_return_pct = round(((total_account_nav - 100000.0) / 100000.0) * 100.0, 2)
+
+        active_stock_movers = []
+        for sym, h in ledger['holdings'].items():
+            if h.get('shares', 0) > 0:
+                active_stock_movers.append({
+                    'sym': sym,
+                    'name': h['name'],
+                    'shares': h['shares'],
+                    'buy_price': h.get('buy_price', h['cmp']),
+                    'cmp': h['cmp'],
+                    'cost': h.get('invested_cost', round(h['shares'] * h.get('buy_price', h['cmp']), 2)),
+                    'val': h.get('current_value', round(h['shares'] * h['cmp'], 2)),
+                    'pnl': h.get('unrealized_pnl', 0.0),
+                    'pnl_pct': h.get('unrealized_pnl_pct', 0.0),
+                    'daily_r': h.get('day_change_pct', 0.0)
+                })
 
     # 7. Metrics & Ledger Persistence
     init_nifty = ledger.get('initial_nifty_close', 25300.0)
@@ -883,6 +899,9 @@ def run_eod_agent():
         """
 
     bullets_html = "".join([f"<li style='margin-bottom: 6px;'>{p}</li>" for p in reasoning_points])
+    active_count = len(active_stock_movers)
+    cost_label = f"{active_count} Champions Cost" if new_regime == "AGGRESSIVE GROWTH" else f"{active_count} Stocks (Agg + Def)"
+    cash_pct = round((cash_buffer / total_account_nav) * 100.0, 2) if total_account_nav > 0 else 0.0
 
     email_html = f"""
     <!DOCTYPE html>
@@ -931,7 +950,7 @@ def run_eod_agent():
                     <div class="stat-box">
                         <div class="val-sub">Invested Equity Basis</div>
                         <div class="val-large">Rs. {total_invested_cost:,.2f}</div>
-                        <div class="val-sub">8 Champions Cost</div>
+                        <div class="val-sub">{cost_label}</div>
                     </div>
                     <div class="stat-box">
                         <div class="val-sub">Current Equity Value</div>
@@ -941,7 +960,7 @@ def run_eod_agent():
                     <div class="stat-box">
                         <div class="val-sub">Unallocated Cash</div>
                         <div class="val-large" style="color: #2563eb;">Rs. {cash_buffer:,.2f}</div>
-                        <div class="val-sub">1.8% Reserve Buffer</div>
+                        <div class="val-sub">{cash_pct:.2f}% Reserve Buffer</div>
                     </div>
                     <div class="stat-box">
                         <div class="val-sub">Total Account NAV</div>
