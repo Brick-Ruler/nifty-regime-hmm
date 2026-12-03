@@ -691,63 +691,99 @@ def run_eod_agent():
         total_cap = ledger['total_account_nav']
         turnover_val = 0.0
         if new_regime == "DEFENSIVE QUALITY":
-            # PANIC REGIME: ADD 8 Defensive Fortresses, expanding to 16 stocks total (6.25% each * new_eq_w)
+            # PANIC REGIME: Trim 8 Aggressives to ~6.25% each, then buy 8 Defensive Fortresses within actual available cash
             for sym, name, _ in AGG_STOCKS:
+                h = ledger['holdings'][sym]
                 target_amt = total_cap * (new_eq_w / 16.0)
-                cmp = ledger['holdings'][sym]['cmp']
+                cmp = h['cmp']
                 target_sh = max(1, round(target_amt / cmp))
-                curr_sh = ledger['holdings'][sym]['shares']
+                curr_sh = h['shares']
                 diff = target_sh - curr_sh
                 if diff != 0:
                     transactions.append({'ticker': sym, 'name': name, 'action': 'TRIM_AGGRESSIVE' if diff < 0 else 'BUY', 'shares': abs(diff), 'price': cmp})
-                    ledger['holdings'][sym]['shares'] = target_sh
-                    ledger['cash_buffer'] -= (diff * cmp)
-                    turnover_val += abs(diff) * cmp
-            for sym, name, _ in DEF_STOCKS:
-                target_amt = total_cap * (new_eq_w / 16.0)
-                cmp = ledger['holdings'][sym]['cmp']
-                target_sh = max(1, round(target_amt / cmp))
-                curr_sh = ledger['holdings'][sym]['shares']
-                diff = target_sh - curr_sh
-                if diff != 0:
-                    transactions.append({'ticker': sym, 'name': name, 'action': 'ADD_DEFENSIVE', 'shares': abs(diff), 'price': cmp})
-                    ledger['holdings'][sym]['shares'] = target_sh
-                    ledger['holdings'][sym]['buy_price'] = cmp
-                    ledger['holdings'][sym]['invested_cost'] = round(target_sh * cmp, 2)
-                    ledger['holdings'][sym]['current_value'] = round(target_sh * cmp, 2)
-                    ledger['holdings'][sym]['unrealized_pnl'] = 0.0
-                    ledger['holdings'][sym]['unrealized_pnl_pct'] = 0.0
-                    ledger['cash_buffer'] -= (diff * cmp)
-                    turnover_val += abs(diff) * cmp
-        else:
-            # BULL REGIME: Liquidate 8 Defensives, Concentrate into 8 Aggressive Champions (12.5% each * new_eq_w)
-            for sym, name, _ in DEF_STOCKS:
-                curr_sh = ledger['holdings'][sym]['shares']
-                if curr_sh > 0:
-                    cmp = ledger['holdings'][sym]['cmp']
-                    transactions.append({'ticker': sym, 'name': name, 'action': 'EXIT_DEFENSIVE', 'shares': curr_sh, 'price': cmp})
-                    ledger['cash_buffer'] += (curr_sh * cmp)
-                    ledger['holdings'][sym]['shares'] = 0
-                    ledger['holdings'][sym]['current_value'] = 0.0
-                    ledger['holdings'][sym]['invested_cost'] = 0.0
-                    ledger['holdings'][sym]['unrealized_pnl'] = 0.0
-                    ledger['holdings'][sym]['unrealized_pnl_pct'] = 0.0
-                    turnover_val += (curr_sh * cmp)
-            for sym, name, _ in AGG_STOCKS:
-                target_amt = total_cap * (new_eq_w / 8.0)
-                cmp = ledger['holdings'][sym]['cmp']
-                target_sh = max(1, round(target_amt / cmp))
-                curr_sh = ledger['holdings'][sym]['shares']
-                diff = target_sh - curr_sh
-                if diff != 0:
-                    transactions.append({'ticker': sym, 'name': name, 'action': 'BUY' if diff > 0 else 'SELL', 'shares': abs(diff), 'price': cmp})
-                    ledger['holdings'][sym]['shares'] = target_sh
+                    if diff > 0:
+                        old_cost = h.get('invested_cost', curr_sh * h.get('buy_price', cmp))
+                        new_cost = round(old_cost + diff * cmp, 2)
+                        h['buy_price'] = round(new_cost / target_sh, 2)
+                        h['invested_cost'] = new_cost
+                    else:
+                        h['invested_cost'] = round(target_sh * h.get('buy_price', cmp), 2)
+                    h['shares'] = target_sh
+                    h['current_value'] = round(target_sh * cmp, 2)
+                    h['unrealized_pnl'] = round(h['current_value'] - h['invested_cost'], 2)
+                    h['unrealized_pnl_pct'] = round((h['unrealized_pnl'] / h['invested_cost']) * 100.0, 2) if h['invested_cost'] > 0 else 0.0
                     ledger['cash_buffer'] -= (diff * cmp)
                     turnover_val += abs(diff) * cmp
 
-        fee = turnover_val * 0.0020
+            avail_for_def = max(0.0, ledger['cash_buffer'] * 0.996)
+            per_def_budget = min(total_cap * (new_eq_w / 16.0), avail_for_def / len(DEF_STOCKS))
+            for sym, name, _ in DEF_STOCKS:
+                h = ledger['holdings'][sym]
+                cmp = h['cmp']
+                curr_sh = h['shares']
+                max_afford = int(max(0.0, (ledger['cash_buffer'] * 0.996)) // cmp)
+                target_sh = min(int(per_def_budget // cmp), curr_sh + max_afford)
+                diff = target_sh - curr_sh
+                if diff != 0:
+                    transactions.append({'ticker': sym, 'name': name, 'action': 'ADD_DEFENSIVE', 'shares': abs(diff), 'price': cmp})
+                    h['shares'] = target_sh
+                    h['buy_price'] = cmp
+                    h['invested_cost'] = round(target_sh * cmp, 2)
+                    h['current_value'] = round(target_sh * cmp, 2)
+                    h['unrealized_pnl'] = 0.0
+                    h['unrealized_pnl_pct'] = 0.0
+                    ledger['cash_buffer'] -= (diff * cmp)
+                    turnover_val += abs(diff) * cmp
+        else:
+            # BULL REGIME: Liquidate 8 Defensives, Concentrate into 8 Aggressive Champions within available cash
+            for sym, name, _ in DEF_STOCKS:
+                h = ledger['holdings'][sym]
+                curr_sh = h['shares']
+                if curr_sh > 0:
+                    cmp = h['cmp']
+                    transactions.append({'ticker': sym, 'name': name, 'action': 'EXIT_DEFENSIVE', 'shares': curr_sh, 'price': cmp})
+                    ledger['cash_buffer'] += (curr_sh * cmp)
+                    h['shares'] = 0
+                    h['current_value'] = 0.0
+                    h['invested_cost'] = 0.0
+                    h['unrealized_pnl'] = 0.0
+                    h['unrealized_pnl_pct'] = 0.0
+                    turnover_val += (curr_sh * cmp)
+            for sym, name, _ in AGG_STOCKS:
+                h = ledger['holdings'][sym]
+                target_amt = total_cap * (new_eq_w / 8.0)
+                cmp = h['cmp']
+                curr_sh = h['shares']
+                max_add = int(max(0.0, (ledger['cash_buffer'] * 0.996)) // cmp)
+                target_sh = min(max(1, round(target_amt / cmp)), curr_sh + max_add)
+                diff = target_sh - curr_sh
+                if diff != 0:
+                    transactions.append({'ticker': sym, 'name': name, 'action': 'BUY' if diff > 0 else 'SELL', 'shares': abs(diff), 'price': cmp})
+                    if diff > 0:
+                        old_cost = h.get('invested_cost', curr_sh * h.get('buy_price', cmp))
+                        new_cost = round(old_cost + diff * cmp, 2)
+                        h['buy_price'] = round(new_cost / target_sh, 2)
+                        h['invested_cost'] = new_cost
+                    else:
+                        h['invested_cost'] = round(target_sh * h.get('buy_price', cmp), 2)
+                    h['shares'] = target_sh
+                    h['current_value'] = round(target_sh * cmp, 2)
+                    h['unrealized_pnl'] = round(h['current_value'] - h['invested_cost'], 2)
+                    h['unrealized_pnl_pct'] = round((h['unrealized_pnl'] / h['invested_cost']) * 100.0, 2) if h['invested_cost'] > 0 else 0.0
+                    ledger['cash_buffer'] -= (diff * cmp)
+                    turnover_val += abs(diff) * cmp
+
+        fee = round(turnover_val * 0.0020, 2)
         ledger['cumulative_friction_paid'] = round(ledger.get('cumulative_friction_paid', 0.0) + fee, 2)
         ledger['cash_buffer'] = round(ledger['cash_buffer'] - fee, 2)
+
+        ledger.setdefault('trade_log', []).append({
+            'date': now_str,
+            'action': f'REGIME_FLIP_{new_regime.replace(" ", "_")}',
+            'p_panic': round(p_panic, 1),
+            'orders': transactions,
+            'fee': fee
+        })
 
         # Full recalculation of equity metrics post-rebalance
         recalc_eq_val = sum(ledger['holdings'][s]['shares'] * ledger['holdings'][s]['cmp'] for s in ledger['holdings'])
@@ -759,6 +795,15 @@ def run_eod_agent():
         ledger['equity_pnl_pct'] = round((ledger['equity_pnl'] / recalc_cost_val) * 100.0, 2) if recalc_cost_val > 0 else 0.0
         ledger['total_portfolio_value'] = round(recalc_eq_val + ledger['cash_buffer'], 2)
         ledger['total_account_nav'] = ledger['total_portfolio_value']
+
+        # Sync email display variables with post-rebalance totals
+        total_invested_cost = ledger['invested_equity_cost']
+        total_equity_value = ledger['current_equity_value']
+        net_equity_pnl = ledger['equity_pnl']
+        equity_return_pct = ledger['equity_pnl_pct']
+        cash_buffer = ledger['cash_buffer']
+        total_account_nav = ledger['total_account_nav']
+        account_return_pct = round(((total_account_nav - 100000.0) / 100000.0) * 100.0, 2)
 
     # 7. Metrics & Ledger Persistence
     init_nifty = ledger.get('initial_nifty_close', 25300.0)
