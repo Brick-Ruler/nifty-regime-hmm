@@ -411,7 +411,7 @@
                 <div class="metric-val mono" id="kpi-equity-val" style="color: #ffffff;">₹98,588.20</div>
                 <div class="metric-sub">
                     <span id="kpi-equity-pnl" class="pill-up">+₹367.60 (+0.37%)</span>
-                    <span style="margin-left: 4px;">vs ₹98,220.60 Cost</span>
+                    <span id="kpi-equity-cost-label" style="margin-left: 4px;">vs ₹98,220.60 Cost</span>
                 </div>
             </div>
 
@@ -428,7 +428,7 @@
                 <div class="metric-title">Unallocated Cash Buffer</div>
                 <div class="metric-val mono" id="kpi-cash-val" style="color: var(--blue);">₹1,779.40</div>
                 <div class="metric-sub">
-                    <span class="pill-up" style="background: rgba(56, 189, 248, 0.15); color: var(--blue);">1.8% Liquid Cash</span>
+                    <span id="kpi-cash-pct-pill" class="pill-up" style="background: rgba(56, 189, 248, 0.15); color: var(--blue);">1.8% Liquid Cash</span>
                     <span style="margin-left: 4px;">Zero Market Risk</span>
                 </div>
             </div>
@@ -496,13 +496,13 @@
             </div>
         </div>
 
-        <!-- 3. Active Portfolio Holdings (8 Aggressive Champions) -->
+        <!-- 3. Active Portfolio Holdings -->
         <div class="card-panel">
             <div class="card-panel-header">
-                <div class="card-panel-title">
+                <div class="card-panel-title" id="holdings-panel-title">
                     <span>⚡</span> 8 Active Aggressive Champions (Option B Leading Sectors)
                 </div>
-                <span class="pill-up" style="font-size: 11px;">100% ALLOCATED</span>
+                <span class="pill-up" id="holdings-alloc-badge" style="font-size: 11px;">100% ALLOCATED</span>
             </div>
 
             <div style="overflow-x: auto;">
@@ -533,7 +533,7 @@
                         </tr>
                         <tr style="font-weight: 600; background: rgba(15, 23, 42, 0.8);">
                             <td colspan="5">Liquid Cash Buffer Reserve (Unallocated)</td>
-                            <td class="text-right mono">₹1,779.40</td>
+                            <td class="text-right mono" id="foot-cash-cost">₹1,779.40</td>
                             <td class="text-right mono" id="foot-cash-val">₹1,779.40</td>
                             <td class="text-right mono" style="color: var(--text-muted);">₹0.00</td>
                             <td class="text-right mono" style="color: var(--text-muted);">0.00%</td>
@@ -550,13 +550,13 @@
             </div>
         </div>
 
-        <!-- 4. Defensive Fortresses on Standby (Minimal 8-Grid) -->
+        <!-- 4. Defensive Fortresses -->
         <div class="card-panel">
             <div class="card-panel-header">
-                <div class="card-panel-title">
+                <div class="card-panel-title" id="defensive-panel-title">
                     <span>🛡️</span> 8 Defensive Fortresses (Standby Reserve • 0 Shares Held)
                 </div>
-                <span style="font-size: 11px; color: var(--text-muted);">Activates only if P(Panic) breaches 65% at 03:15 PM EOD</span>
+                <span id="defensive-panel-sub" style="font-size: 11px; color: var(--text-muted);">Activates only if P(Panic) breaches 65% at 03:15 PM EOD</span>
             </div>
 
             <div class="standby-grid" id="defensive-grid">
@@ -648,6 +648,8 @@
             container.innerHTML = html;
         }
 
+        let ACTIVE_HOLDINGS = PORTFOLIO_MASTER.map(s => Object.assign({}, s));
+
         function renderTable() {
             const tbody = document.getElementById('holdings-body');
             if (!tbody) return;
@@ -655,7 +657,7 @@
             let totalInvestedCost = 0;
             let totalCurrentEquity = 0;
 
-            PORTFOLIO_MASTER.forEach(stock => {
+            ACTIVE_HOLDINGS.forEach(stock => {
                 const q = liveQuotesCache[stock.ns] || { cmp: stock.baseCost, prev_close: stock.baseCost, change_pct: 0 };
                 const cost = stock.shares * stock.baseCost;
                 const curVal = stock.shares * q.cmp;
@@ -669,10 +671,13 @@
 
             // Total Account NAV
             const totalAccountNAV = totalCurrentEquity + CASH_BUFFER;
-            const accountNavReturnPct = (netEquityPnL / 100000.0) * 100.0;
+            const accountNavReturnPct = ((totalAccountNAV - INITIAL_ACCOUNT_CAPITAL) / INITIAL_ACCOUNT_CAPITAL) * 100.0;
+            const cashPct = totalAccountNAV > 0 ? (CASH_BUFFER / totalAccountNAV) * 100.0 : 0.0;
 
             // Update Cards (Clean, Pure Equity Reporting)
             document.getElementById('kpi-equity-val').innerText = formatINR(totalCurrentEquity);
+            const costLabelEl = document.getElementById('kpi-equity-cost-label');
+            if (costLabelEl) costLabelEl.innerText = `vs ${formatINR(totalInvestedCost)} Cost`;
             const pnlEl = document.getElementById('kpi-equity-pnl');
             const signPnl = netEquityPnL >= 0 ? '+' : '';
             pnlEl.innerText = `${signPnl}${formatINR(netEquityPnL)} (${signPnl}${equityReturnPct.toFixed(2)}%)`;
@@ -686,6 +691,8 @@
             dayPctEl.className = netEquityPnL >= 0 ? 'pill-up' : 'pill-down';
 
             document.getElementById('kpi-cash-val').innerText = formatINR(CASH_BUFFER);
+            const cashPillEl = document.getElementById('kpi-cash-pct-pill');
+            if (cashPillEl) cashPillEl.innerText = `${cashPct.toFixed(2)}% Liquid Cash`;
             document.getElementById('kpi-total-val').innerText = formatINR(totalAccountNAV);
             const descEl = document.getElementById('next-scan-desc');
             if (descEl) {
@@ -694,7 +701,7 @@
 
             // Build rows
             let rowsHTML = '';
-            PORTFOLIO_MASTER.forEach(stock => {
+            ACTIVE_HOLDINGS.forEach(stock => {
                 const q = liveQuotesCache[stock.ns] || { cmp: stock.baseCost, prev_close: stock.baseCost, change_pct: 0 };
                 const cost = stock.shares * stock.baseCost;
                 const curVal = stock.shares * q.cmp;
@@ -737,14 +744,16 @@
             footEquityPct.innerText = `${signPnl}${equityReturnPct.toFixed(2)}%`;
             footEquityPct.style.color = netEquityPnL >= 0 ? 'var(--green)' : 'var(--red)';
 
+            const footCashCost = document.getElementById('foot-cash-cost');
+            if (footCashCost) footCashCost.innerText = formatINR(CASH_BUFFER);
             document.getElementById('foot-cash-val').innerText = formatINR(CASH_BUFFER);
             document.getElementById('foot-total-val').innerText = formatINR(totalAccountNAV);
             const footTotalPnL = document.getElementById('foot-total-pnl');
             const footTotalPct = document.getElementById('foot-total-pct');
-            footTotalPnL.innerText = `${signPnl}${formatINR(netEquityPnL)}`;
-            footTotalPnL.style.color = netEquityPnL >= 0 ? 'var(--green)' : 'var(--red)';
+            footTotalPnL.innerText = `${signPnl}${formatINR(totalAccountNAV - INITIAL_ACCOUNT_CAPITAL)}`;
+            footTotalPnL.style.color = (totalAccountNAV - INITIAL_ACCOUNT_CAPITAL) >= 0 ? 'var(--green)' : 'var(--red)';
             footTotalPct.innerText = `${signPnl}${accountNavReturnPct.toFixed(2)}%`;
-            footTotalPct.style.color = netEquityPnL >= 0 ? 'var(--green)' : 'var(--red)';
+            footTotalPct.style.color = (totalAccountNAV - INITIAL_ACCOUNT_CAPITAL) >= 0 ? 'var(--green)' : 'var(--red)';
         }
 
         async function fetchLiveQuotes(isManual = false) {
@@ -756,12 +765,17 @@
 
             try {
                 const [qResp, lResp] = await Promise.all([
-                    fetch(`/api/quotes?_t=${Date.now()}`, { cache: 'no-store' }),
+                    fetch(`/api/quotes?_t=${Date.now()}`, { cache: 'no-store' })
+                        .catch(() => fetch(`https://raw.githubusercontent.com/Brick-Ruler/nifty-regime-hmm/main/live_quotes.json?_t=${Date.now()}`, { cache: 'no-store' })),
                     fetch(`/api/ledger?_t=${Date.now()}`, { cache: 'no-store' })
                         .catch(() => fetch(`https://raw.githubusercontent.com/Brick-Ruler/nifty-regime-hmm/main/portfolio_ledger.json?_t=${Date.now()}`, { cache: 'no-store' }))
                         .catch(() => fetch(`/portfolio_ledger.json?_t=${Date.now()}`, { cache: 'no-store' }))
                 ]);
                 if (qResp && qResp.ok) quoteData = await qResp.json();
+                else {
+                    const qFallback = await fetch(`https://raw.githubusercontent.com/Brick-Ruler/nifty-regime-hmm/main/live_quotes.json?_t=${Date.now()}`, { cache: 'no-store' });
+                    if (qFallback.ok) quoteData = await qFallback.json();
+                }
                 if (lResp && lResp.ok) ledgerData = await lResp.json();
             } catch (e) {
                 console.warn('Network sync notice:', e);
@@ -774,6 +788,7 @@
 
             if (ledgerData) {
                 if (ledgerData.cash_buffer != null) CASH_BUFFER = ledgerData.cash_buffer;
+                const isDef = (ledgerData.active_regime || '').startsWith('DEFENSIVE');
                 if (ledgerData.regime_intel) {
                     const r = ledgerData.regime_intel;
                     document.getElementById('val-p-calm').innerText = `${r.p_calm.toFixed(1)}%`;
@@ -782,15 +797,50 @@
                     if (r.model_thinking) {
                         document.getElementById('brain-insight-text').innerHTML = `💡 <strong>Model Assessment:</strong> ${r.model_thinking}`;
                     }
+                    const regTitleEl = document.getElementById('regime-title');
+                    if (regTitleEl) {
+                        regTitleEl.innerText = isDef
+                            ? `🛡️ PANIC BEAR • DEFENSIVE QUALITY (ACTIVE • ${r.equity_weight_pct.toFixed(0)}% EQUITY)`
+                            : `🟢 CALM BULL REGIME (ACTIVE • ${r.equity_weight_pct.toFixed(0)}% EQUITY)`;
+                        regTitleEl.style.background = isDef ? 'rgba(239, 68, 68, 0.14)' : 'rgba(16, 185, 129, 0.15)';
+                        regTitleEl.style.color = isDef ? '#f87171' : 'var(--green)';
+                    }
                 }
                 if (ledgerData.holdings) {
-                    PORTFOLIO_MASTER.forEach(stock => {
-                        const h = ledgerData.holdings[stock.ns];
-                        if (h) {
-                            if (h.shares != null) stock.shares = h.shares;
-                            if (h.buy_price != null) stock.baseCost = h.buy_price;
+                    const dynamicList = [];
+                    Object.keys(ledgerData.holdings).forEach(ns => {
+                        const h = ledgerData.holdings[ns];
+                        if (h && h.shares > 0) {
+                            dynamicList.push({
+                                symbol: ns.replace('.NS', ''),
+                                name: h.name || ns,
+                                sector: h.sector || (h.basket === 'DEFENSIVE' ? 'Defensive' : 'Growth'),
+                                shares: h.shares,
+                                baseCost: h.buy_price || h.cmp || 0,
+                                ns: ns
+                            });
                         }
                     });
+                    if (dynamicList.length > 0) {
+                        ACTIVE_HOLDINGS = dynamicList;
+                        const hTitle = document.getElementById('holdings-panel-title');
+                        if (hTitle) {
+                            hTitle.innerHTML = isDef
+                                ? `<span>🛡️</span> ${dynamicList.length} Active Holdings (Aggressive Trimmed + Defensive Fortresses Deployed)`
+                                : `<span>⚡</span> ${dynamicList.length} Active Aggressive Champions (Option B Leading Sectors)`;
+                        }
+                    }
+                }
+                const defTitle = document.getElementById('defensive-panel-title');
+                const defSub = document.getElementById('defensive-panel-sub');
+                if (defTitle && defSub) {
+                    if (isDef) {
+                        defTitle.innerHTML = `<span>🛡️</span> 8 Defensive Fortresses (ACTIVE IN PORTFOLIO)`;
+                        defSub.innerText = `Deployed at 03:15 PM EOD because P(Panic) breached 65% threshold`;
+                    } else {
+                        defTitle.innerHTML = `<span>🛡️</span> 8 Defensive Fortresses (Standby Reserve • 0 Shares Held)`;
+                        defSub.innerText = `Activates only if P(Panic) breaches 65% at 03:15 PM EOD`;
+                    }
                 }
             }
 
@@ -805,7 +855,7 @@
         function renderEvaluationMetrics(ledgerData, quoteData) {
             // Compute current live NAV
             let curEquity = 0;
-            PORTFOLIO_MASTER.forEach(stock => {
+            ACTIVE_HOLDINGS.forEach(stock => {
                 const q = liveQuotesCache[stock.ns] || { cmp: stock.baseCost };
                 curEquity += stock.shares * q.cmp;
             });
