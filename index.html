@@ -571,6 +571,19 @@
             </div>
         </div>
 
+        <!-- 5. Verified Trade & Execution Audit Log -->
+        <div class="card-panel">
+            <div class="card-panel-header">
+                <div class="card-panel-title">
+                    <span>📜</span> Verified Trade &amp; Realized P&amp;L Audit Log
+                </div>
+                <span id="trade-log-summary" class="mono" style="font-size: 11px; color: var(--blue);">0 Events</span>
+            </div>
+            <div id="trade-log-container" style="display: flex; flex-direction: column; gap: 12px;">
+                <!-- Populated dynamically from portfolio_ledger.json trade_log -->
+            </div>
+        </div>
+
         <!-- Footer -->
         <footer>
             Antigravity Quantitative Engine • 08:50 AM Pre-Market Radar & 03:15 PM EOD Hamilton Markov Milestone<br>
@@ -880,8 +893,81 @@
             renderTable();
             renderDefensives();
             renderEvaluationMetrics(ledgerData, quoteData);
+            renderTradeLog(ledgerData);
 
             if (statusEl) statusEl.innerText = "● LIVE NSE FEED";
+        }
+
+        function renderTradeLog(ledgerData) {
+            const container = document.getElementById('trade-log-container');
+            const sumEl = document.getElementById('trade-log-summary');
+            if (!container || !ledgerData || !Array.isArray(ledgerData.trade_log)) return;
+
+            const logs = ledgerData.trade_log.slice().reverse();
+            let totGross = 0, totFees = 0;
+            logs.forEach(t => {
+                totGross += Number(t.gross_realized_pnl || 0);
+                totFees += Number(t.fee || 0);
+            });
+            const totNet = totGross - totFees;
+            const nSign = totNet >= 0 ? '+' : '';
+            if (sumEl) {
+                sumEl.innerText = `${logs.length} Events | Gross: ${totGross >= 0 ? '+' : ''}${formatINR(totGross)} | Fees: ${formatINR(totFees)} | Net Realized: ${nSign}${formatINR(totNet)}`;
+            }
+
+            let html = '';
+            logs.forEach(t => {
+                const orders = Array.isArray(t.orders) ? t.orders : [];
+                const gross = Number(t.gross_realized_pnl || 0);
+                const fee = Number(t.fee || 0);
+                const net = t.net_realized_pnl != null ? Number(t.net_realized_pnl) : (gross - fee);
+                const netCol = net >= 0 ? 'var(--green)' : 'var(--red)';
+                const riskBadges = [];
+                if (t.p_panic != null) riskBadges.push(`P(Panic): ${Number(t.p_panic).toFixed(1)}%`);
+                if (t.nifty_cmp != null) riskBadges.push(`NIFTY: ${Number(t.nifty_cmp).toLocaleString('en-IN')}`);
+                if (t.vix_cmp != null) riskBadges.push(`VIX: ${Number(t.vix_cmp).toFixed(2)}`);
+                if (t.realized_vol_20d != null) riskBadges.push(`20D Vol: ${Number(t.realized_vol_20d).toFixed(1)}%`);
+
+                let ordersHtml = '';
+                if (orders.length > 0) {
+                    ordersHtml = `<div style="overflow-x:auto; margin-top:8px;"><table style="font-size:11px;"><thead><tr>
+                        <th>Ticker</th><th>Action</th><th class="text-right">Qty</th><th class="text-right">Fill Price</th><th class="text-right">Order Value</th><th class="text-right">Realized P&amp;L</th>
+                    </tr></thead><tbody>`;
+                    orders.forEach(o => {
+                        const rp = Number(o.realized_pnl || 0);
+                        const rpHtml = rp !== 0 ? `<span style="color:${rp >= 0 ? 'var(--green)' : 'var(--red)'}; font-weight:700;">${rp >= 0 ? '+' : ''}${formatINR(rp)}</span>` : '<span style="color:var(--text-muted);">—</span>';
+                        const isSell = (o.action || '').includes('TRIM') || (o.action || '').includes('SELL') || (o.action || '').includes('EXIT');
+                        ordersHtml += `<tr>
+                            <td><strong>${(o.ticker || '').replace('.NS','')}</strong></td>
+                            <td><span style="color:${isSell ? '#f87171' : 'var(--green)'}; font-weight:700;">${o.action}</span></td>
+                            <td class="text-right mono">${o.shares}</td>
+                            <td class="text-right mono">${formatINR(o.price)}</td>
+                            <td class="text-right mono">${formatINR(o.value || (o.shares * o.price))}</td>
+                            <td class="text-right mono">${rpHtml}</td>
+                        </tr>`;
+                    });
+                    ordersHtml += `</tbody></table></div>`;
+                }
+
+                html += `
+                <div style="background: rgba(15, 23, 42, 0.7); border: 1px solid var(--border); border-radius: 10px; padding: 14px;">
+                    <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px;">
+                        <div>
+                            <strong style="color:#ffffff; font-size:13px;">${t.action || 'TRADE_EVENT'}</strong>
+                            ${t.regime_transition ? `<span style="font-size:11px; color:var(--purple); margin-left:8px; font-weight:700;">(${t.regime_transition})</span>` : ''}
+                            <div style="font-size:11px; color:var(--text-muted); margin-top:2px;">📅 ${t.date} ${riskBadges.length ? ' &bull; ' + riskBadges.join(' &bull; ') : ''}</div>
+                        </div>
+                        <div style="text-align:right; font-size:12px;" class="mono">
+                            <span style="color:var(--text-muted);">Fee: ${formatINR(fee)}</span> &bull;
+                            <span style="color:${netCol}; font-weight:700;">Net Booked: ${net >= 0 ? '+' : ''}${formatINR(net)}</span>
+                            ${t.nav_after != null ? `<div style="font-size:10px; color:var(--text-muted);">Post-Trade NAV: ${formatINR(t.nav_after)} • Cash: ${formatINR(t.cash_after || 0)}</div>` : ''}
+                        </div>
+                    </div>
+                    ${t.note ? `<div style="font-size:12px; color:var(--text-secondary); margin-top:6px;">${t.note}</div>` : ''}
+                    ${ordersHtml}
+                </div>`;
+            });
+            container.innerHTML = html;
         }
 
         function renderEvaluationMetrics(ledgerData, quoteData) {

@@ -693,6 +693,7 @@ def run_eod_agent():
     if regime_flipped:
         total_cap = ledger['total_account_nav']
         turnover_val = 0.0
+        event_realized_pnl = 0.0
         if new_regime == "DEFENSIVE QUALITY":
             # PANIC REGIME: Trim 8 Aggressives to ~6.25% each, then buy 8 Defensive Fortresses within actual available cash
             for sym, name, _ in AGG_STOCKS:
@@ -703,7 +704,9 @@ def run_eod_agent():
                 curr_sh = h['shares']
                 diff = target_sh - curr_sh
                 if diff != 0:
-                    transactions.append({'ticker': sym, 'name': name, 'action': 'TRIM_AGGRESSIVE' if diff < 0 else 'BUY', 'shares': abs(diff), 'price': cmp})
+                    order_rpnl = round(abs(diff) * (cmp - h.get('buy_price', cmp)), 2) if diff < 0 else 0.0
+                    event_realized_pnl += order_rpnl
+                    transactions.append({'ticker': sym, 'name': name, 'action': 'TRIM_AGGRESSIVE' if diff < 0 else 'BUY', 'shares': abs(diff), 'price': cmp, 'value': round(abs(diff) * cmp, 2), 'realized_pnl': order_rpnl})
                     if diff > 0:
                         old_cost = h.get('invested_cost', curr_sh * h.get('buy_price', cmp))
                         new_cost = round(old_cost + diff * cmp, 2)
@@ -744,7 +747,9 @@ def run_eod_agent():
                 curr_sh = h['shares']
                 if curr_sh > 0:
                     cmp = h['cmp']
-                    transactions.append({'ticker': sym, 'name': name, 'action': 'EXIT_DEFENSIVE', 'shares': curr_sh, 'price': cmp})
+                    order_rpnl = round(curr_sh * (cmp - h.get('buy_price', cmp)), 2)
+                    event_realized_pnl += order_rpnl
+                    transactions.append({'ticker': sym, 'name': name, 'action': 'EXIT_DEFENSIVE', 'shares': curr_sh, 'price': cmp, 'value': round(curr_sh * cmp, 2), 'realized_pnl': order_rpnl})
                     ledger['cash_buffer'] += (curr_sh * cmp)
                     h['shares'] = 0
                     h['current_value'] = 0.0
@@ -761,7 +766,9 @@ def run_eod_agent():
                 target_sh = min(max(1, round(target_amt / cmp)), curr_sh + max_add)
                 diff = target_sh - curr_sh
                 if diff != 0:
-                    transactions.append({'ticker': sym, 'name': name, 'action': 'BUY' if diff > 0 else 'SELL', 'shares': abs(diff), 'price': cmp})
+                    order_rpnl = round(abs(diff) * (cmp - h.get('buy_price', cmp)), 2) if diff < 0 else 0.0
+                    event_realized_pnl += order_rpnl
+                    transactions.append({'ticker': sym, 'name': name, 'action': 'BUY' if diff > 0 else 'SELL', 'shares': abs(diff), 'price': cmp, 'value': round(abs(diff) * cmp, 2), 'realized_pnl': order_rpnl})
                     if diff > 0:
                         old_cost = h.get('invested_cost', curr_sh * h.get('buy_price', cmp))
                         new_cost = round(old_cost + diff * cmp, 2)
@@ -780,14 +787,6 @@ def run_eod_agent():
         ledger['cumulative_friction_paid'] = round(ledger.get('cumulative_friction_paid', 0.0) + fee, 2)
         ledger['cash_buffer'] = round(ledger['cash_buffer'] - fee, 2)
 
-        ledger.setdefault('trade_log', []).append({
-            'date': now_str,
-            'action': f'REGIME_FLIP_{new_regime.replace(" ", "_")}',
-            'p_panic': round(p_panic, 1),
-            'orders': transactions,
-            'fee': fee
-        })
-
         # Full recalculation of equity metrics post-rebalance
         recalc_eq_val = sum(ledger['holdings'][s]['shares'] * ledger['holdings'][s]['cmp'] for s in ledger['holdings'])
         recalc_cost_val = sum(ledger['holdings'][s].get('invested_cost', ledger['holdings'][s]['shares'] * ledger['holdings'][s].get('buy_price', ledger['holdings'][s]['cmp'])) for s in ledger['holdings'] if ledger['holdings'][s]['shares'] > 0)
@@ -798,6 +797,25 @@ def run_eod_agent():
         ledger['equity_pnl_pct'] = round((ledger['equity_pnl'] / recalc_cost_val) * 100.0, 2) if recalc_cost_val > 0 else 0.0
         ledger['total_portfolio_value'] = round(recalc_eq_val + ledger['cash_buffer'], 2)
         ledger['total_account_nav'] = ledger['total_portfolio_value']
+
+        gross_rpnl = round(event_realized_pnl, 2)
+        net_rpnl = round(gross_rpnl - fee, 2)
+        ledger.setdefault('trade_log', []).append({
+            'date': now_str,
+            'action': f'REGIME_FLIP_{new_regime.replace(" ", "_")}',
+            'regime_transition': f'{prev_regime} -> {new_regime}',
+            'p_calm': round(p_calm, 1),
+            'p_panic': round(p_panic, 1),
+            'nifty_cmp': nifty_price,
+            'vix_cmp': vix_price,
+            'realized_vol_20d': round(realized_vol_20d, 2),
+            'gross_realized_pnl': gross_rpnl,
+            'fee': fee,
+            'net_realized_pnl': net_rpnl,
+            'nav_after': ledger['total_account_nav'],
+            'cash_after': ledger['cash_buffer'],
+            'orders': transactions
+        })
 
         # Sync email display variables & active_stock_movers with post-rebalance totals
         total_invested_cost = ledger['invested_equity_cost']

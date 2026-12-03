@@ -275,36 +275,190 @@
     {
       "date": "2026-11-18 16:30",
       "action": "PORTFOLIO_INIT_V2",
-      "note": "Initial allocation of Rs. 1 Lakh into 8 Institutional Aggressive Champions (12.5% each)"
+      "regime_transition": "INITIAL -> AGGRESSIVE GROWTH",
+      "p_calm": 95.0,
+      "p_panic": 5.0,
+      "nifty_cmp": 25387.4,
+      "vix_cmp": 15.52,
+      "realized_vol_20d": 18.25,
+      "gross_realized_pnl": 0.0,
+      "fee": 0.0,
+      "net_realized_pnl": 0.0,
+      "nav_after": 100000.0,
+      "cash_after": 1779.4,
+      "note": "Initial allocation of Rs. 98,220.60 into 8 Aggressive Champions (Rs. 1,779.40 cash reserve)."
     },
     {
       "date": "2026-11-30 14:29",
       "action": "CASH_DEPLOYMENT_COMBO_A",
+      "regime_transition": "AGGRESSIVE GROWTH (HOLD)",
+      "p_calm": 95.9,
+      "p_panic": 4.1,
+      "nifty_cmp": 25971.55,
+      "vix_cmp": 15.52,
+      "realized_vol_20d": 19.34,
+      "gross_realized_pnl": 0.0,
+      "fee": 1.61,
+      "net_realized_pnl": -1.61,
+      "nav_after": 103499.69,
+      "cash_after": 164.29,
+      "note": "Deployed idle cash buffer at Monday Nov 30 opening prices (1x INDHOTEL + 2x FEDERALBNK).",
       "orders": [
         {
           "ticker": "INDHOTEL.NS",
           "action": "BUY_OPEN_SWEEP",
           "shares": 1,
           "price": 887.0,
-          "value": 887.0
+          "value": 887.0,
+          "realized_pnl": 0.0
         },
         {
           "ticker": "FEDERALBNK.NS",
           "action": "BUY_OPEN_SWEEP",
           "shares": 2,
           "price": 363.25,
-          "value": 726.5
+          "value": 726.5,
+          "realized_pnl": 0.0
         }
-      ],
-      "fee": 1.61,
-      "remaining_cash": 164.29
+      ]
     },
     {
       "date": "2026-12-02 15:15",
       "action": "REGIME_FLIP_DEFENSIVE_QUALITY",
+      "regime_transition": "AGGRESSIVE GROWTH -> DEFENSIVE QUALITY",
+      "p_calm": 11.1,
       "p_panic": 88.9,
-      "note": "Trimmed 7 Aggressive Champions & deployed into 8 Defensive Fortresses within available cash",
-      "fee": 187.16
+      "nifty_cmp": 25597.85,
+      "vix_cmp": 16.1,
+      "realized_vol_20d": 19.34,
+      "gross_realized_pnl": 1399.32,
+      "fee": 187.16,
+      "net_realized_pnl": 1212.16,
+      "nav_after": 102864.88,
+      "cash_after": 399.01,
+      "note": "P(Panic) breached 65.0% barrier (88.9%). Trimmed 7 Aggressive Champions & deployed into 8 Defensive Fortresses.",
+      "orders": [
+        {
+          "ticker": "PERSISTENT.NS",
+          "action": "TRIM_AGGRESSIVE",
+          "shares": 1,
+          "price": 6173.0,
+          "value": 6173.0,
+          "realized_pnl": 316.0
+        },
+        {
+          "ticker": "COFORGE.NS",
+          "action": "TRIM_AGGRESSIVE",
+          "shares": 3,
+          "price": 2055.0,
+          "value": 6165.0,
+          "realized_pnl": 18.0
+        },
+        {
+          "ticker": "CHOLAFIN.NS",
+          "action": "TRIM_AGGRESSIVE",
+          "shares": 3,
+          "price": 1770.0,
+          "value": 5310.0,
+          "realized_pnl": -315.0
+        },
+        {
+          "ticker": "FEDERALBNK.NS",
+          "action": "TRIM_AGGRESSIVE",
+          "shares": 18,
+          "price": 357.0,
+          "value": 6426.0,
+          "realized_pnl": -63.18
+        },
+        {
+          "ticker": "INDHOTEL.NS",
+          "action": "TRIM_AGGRESSIVE",
+          "shares": 8,
+          "price": 914.75,
+          "value": 7318.0,
+          "realized_pnl": 311.2
+        },
+        {
+          "ticker": "EIHOTEL.NS",
+          "action": "TRIM_AGGRESSIVE",
+          "shares": 22,
+          "price": 360.8,
+          "value": 7937.6,
+          "realized_pnl": 1041.7
+        },
+        {
+          "ticker": "BALKRISIND.NS",
+          "action": "TRIM_AGGRESSIVE",
+          "shares": 2,
+          "price": 2331.7,
+          "value": 4663.4,
+          "realized_pnl": 90.6
+        },
+        {
+          "ticker": "COLPAL.NS",
+          "action": "ADD_DEFENSIVE",
+          "shares": 3,
+          "price": 1758.0,
+          "value": 5274.0,
+          "realized_pnl": 0.0
+        },
+        {
+          "ticker": "GLAXO.NS",
+          "action": "ADD_DEFENSIVE",
+          "shares": 2,
+          "price": 2884.8,
+          "value": 5769.6,
+          "realized_pnl": 0.0
+        },
+        {
+          "ticker": "MARICO.NS",
+          "action": "ADD_DEFENSIVE",
+          "shares": 6,
+          "price": 926.4,
+          "value": 5558.4,
+          "realized_pnl": 0.0
+        },
+        {
+          "ticker": "TORNTPHARM.NS",
+          "action": "ADD_DEFENSIVE",
+          "shares": 1,
+          "price": 5053.0,
+          "value": 5053.0,
+          "realized_pnl": 0.0
+        },
+        {
+          "ticker": "KANSAINER.NS",
+          "action": "ADD_DEFENSIVE",
+          "shares": 33,
+          "price": 193.39,
+          "value": 6381.87,
+          "realized_pnl": 0.0
+        },
+        {
+          "ticker": "MGL.NS",
+          "action": "ADD_DEFENSIVE",
+          "shares": 5,
+          "price": 1085.1,
+          "value": 5425.5,
+          "realized_pnl": 0.0
+        },
+        {
+          "ticker": "COROMANDEL.NS",
+          "action": "ADD_DEFENSIVE",
+          "shares": 2,
+          "price": 1917.0,
+          "value": 3834.0,
+          "realized_pnl": 0.0
+        },
+        {
+          "ticker": "PETRONET.NS",
+          "action": "ADD_DEFENSIVE",
+          "shares": 19,
+          "price": 330.25,
+          "value": 6274.75,
+          "realized_pnl": 0.0
+        }
+      ]
     }
   ],
   "history": [
