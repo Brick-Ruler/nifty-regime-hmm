@@ -242,7 +242,7 @@ def run_sunday_sentinel():
     </div>
 
     <div style="text-align:center;margin:18px 0 10px 0;">
-      <a href="https://nifty-portfolio-tracker.netlify.app/" target="_blank" class="btn-link">🌐 Open Live Netlify Dashboard &rarr;</a>
+      <a href="https://brick-ruler.github.io/nifty-regime-hmm/" target="_blank" class="btn-link">🌐 Open Live Portfolio Dashboard &rarr;</a>
     </div>
 
     <div style="font-size:11px;color:#94a3b8;text-align:center;border-top:1px solid #e2e8f0;padding-top:10px;">

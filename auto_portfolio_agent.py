@@ -1053,13 +1053,13 @@ def run_eod_agent():
                 </ul>
             </div>
 
-            <!-- Single Clean Direct Netlify Dashboard Link -->
+            <!-- Single Clean Direct Dashboard Link -->
             <div style="text-align: center; margin: 20px 0 12px 0;">
-                <a href="https://nifty-portfolio-tracker.netlify.app/" target="_blank" class="btn-link">
-                    🌐 Open Live Netlify Dashboard (Dynamic Feed & Live MTM) &rarr;
+                <a href="https://brick-ruler.github.io/nifty-regime-hmm/" target="_blank" class="btn-link">
+                    🌐 Open Live Portfolio Dashboard (Dynamic Feed & Live MTM) &rarr;
                 </a>
                 <div style="font-size: 11px; color: #64748b; margin-top: 6px;">
-                    Serverless API Feed • Live Tick-by-Tick Quotes • Zero Stale Cache
+                    GitHub Pages Live Feed • Auto-Synced Market Quotes • Zero Stale Cache
                 </div>
             </div>
 

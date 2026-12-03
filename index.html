@@ -764,19 +764,24 @@
             let ledgerData = null;
 
             try {
+                const isNetlify = window.location.hostname.endsWith('netlify.app');
+                const quotesUrl = isNetlify ? `/api/quotes?_t=${Date.now()}` : `https://raw.githubusercontent.com/Brick-Ruler/nifty-regime-hmm/main/live_quotes.json?_t=${Date.now()}`;
+                const ledgerUrl = isNetlify ? `/api/ledger?_t=${Date.now()}` : `https://raw.githubusercontent.com/Brick-Ruler/nifty-regime-hmm/main/portfolio_ledger.json?_t=${Date.now()}`;
+
                 const [qResp, lResp] = await Promise.all([
-                    fetch(`/api/quotes?_t=${Date.now()}`, { cache: 'no-store' })
-                        .catch(() => fetch(`https://raw.githubusercontent.com/Brick-Ruler/nifty-regime-hmm/main/live_quotes.json?_t=${Date.now()}`, { cache: 'no-store' })),
-                    fetch(`/api/ledger?_t=${Date.now()}`, { cache: 'no-store' })
-                        .catch(() => fetch(`https://raw.githubusercontent.com/Brick-Ruler/nifty-regime-hmm/main/portfolio_ledger.json?_t=${Date.now()}`, { cache: 'no-store' }))
-                        .catch(() => fetch(`/portfolio_ledger.json?_t=${Date.now()}`, { cache: 'no-store' }))
+                    fetch(quotesUrl, { cache: 'no-store' }).catch(() => null),
+                    fetch(ledgerUrl, { cache: 'no-store' }).catch(() => null)
                 ]);
                 if (qResp && qResp.ok) quoteData = await qResp.json();
-                else {
+                else if (isNetlify) {
                     const qFallback = await fetch(`https://raw.githubusercontent.com/Brick-Ruler/nifty-regime-hmm/main/live_quotes.json?_t=${Date.now()}`, { cache: 'no-store' });
                     if (qFallback.ok) quoteData = await qFallback.json();
                 }
                 if (lResp && lResp.ok) ledgerData = await lResp.json();
+                else if (isNetlify) {
+                    const lFallback = await fetch(`https://raw.githubusercontent.com/Brick-Ruler/nifty-regime-hmm/main/portfolio_ledger.json?_t=${Date.now()}`, { cache: 'no-store' });
+                    if (lFallback.ok) ledgerData = await lFallback.json();
+                }
             } catch (e) {
                 console.warn('Network sync notice:', e);
             }
