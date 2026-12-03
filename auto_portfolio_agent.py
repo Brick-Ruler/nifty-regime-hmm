@@ -666,9 +666,12 @@ def run_eod_agent():
     net_equity_pnl = round(total_equity_value - total_invested_cost, 2)
     equity_return_pct = round((net_equity_pnl / total_invested_cost) * 100.0, 2) if total_invested_cost > 0 else 0.0
     
+    initial_cap = round(ledger.get('initial_portfolio_value', 100000.0), 2)
     cash_buffer = round(ledger.get('cash_buffer', 1779.40), 2)
     total_account_nav = round(total_equity_value + cash_buffer, 2)
-    account_return_pct = round((net_equity_pnl / 100000.0) * 100.0, 2)
+    total_account_pnl = round(total_account_nav - initial_cap, 2)
+    account_return_pct = round((total_account_pnl / initial_cap) * 100.0, 2) if initial_cap > 0 else 0.0
+    realized_pnl_net = round(total_account_pnl - net_equity_pnl, 2)
 
     ledger['invested_equity_cost'] = total_invested_cost
     ledger['current_equity_value'] = total_equity_value
@@ -847,8 +850,9 @@ def run_eod_agent():
     }
 
     ledger['last_updated'] = now_str
-    ledger['overall_pnl'] = net_equity_pnl
-    ledger['overall_pnl_pct'] = equity_return_pct
+    ledger['overall_pnl'] = total_account_pnl
+    ledger['overall_pnl_pct'] = account_return_pct
+    ledger['realized_pnl_net'] = realized_pnl_net
     ledger['day_pnl'] = net_equity_pnl
     ledger['day_pnl_pct'] = equity_return_pct
 
@@ -900,8 +904,16 @@ def run_eod_agent():
 
     bullets_html = "".join([f"<li style='margin-bottom: 6px;'>{p}</li>" for p in reasoning_points])
     active_count = len(active_stock_movers)
-    cost_label = f"{active_count} Champions Cost" if new_regime == "AGGRESSIVE GROWTH" else f"{active_count} Stocks (Agg + Def)"
+    cost_label = f"{active_count} Champions Open Cost" if new_regime == "AGGRESSIVE GROWTH" else f"{active_count} Open Stocks Cost"
     cash_pct = round((cash_buffer / total_account_nav) * 100.0, 2) if total_account_nav > 0 else 0.0
+    total_account_pnl = round(total_account_nav - initial_cap, 2)
+    account_return_pct = round((total_account_pnl / initial_cap) * 100.0, 2) if initial_cap > 0 else 0.0
+    realized_pnl_net = round(total_account_pnl - net_equity_pnl, 2)
+    tot_pnl_class = "text-green" if total_account_pnl >= 0 else "text-red"
+    tot_sign = "+" if total_account_pnl >= 0 else ""
+    real_pnl_class = "text-green" if realized_pnl_net >= 0 else "text-red"
+    real_sign = "+" if realized_pnl_net >= 0 else ""
+    cum_fees = round(ledger.get('cumulative_friction_paid', 0.0), 2)
 
     email_html = f"""
     <!DOCTYPE html>
@@ -965,7 +977,7 @@ def run_eod_agent():
                     <div class="stat-box">
                         <div class="val-sub">Total Account NAV</div>
                         <div class="val-large" style="color: #7c3aed;">Rs. {total_account_nav:,.2f}</div>
-                        <div class="val-sub"><span class="{foot_pnl_class}">{foot_sign}Rs. {net_equity_pnl:,.2f} Overall</span></div>
+                        <div class="val-sub"><span class="{tot_pnl_class}">{tot_sign}Rs. {total_account_pnl:,.2f} ({tot_sign}{account_return_pct:.2f}% vs ₹1L)</span></div>
                     </div>
                 </div>
             </div>
@@ -1015,12 +1027,20 @@ def run_eod_agent():
                     <tbody>{active_rows_html}</tbody>
                     <tfoot>
                         <tr style="font-weight: 800; background: #e2e8f0; border-top: 2px solid #cbd5e1;">
-                            <td colspan="4">TOTAL INVESTED EQUITIES</td>
+                            <td colspan="4">TOTAL CURRENT EQUITIES (Open Positions)</td>
                             <td style="text-align: right;">Rs. {total_invested_cost:,.2f}</td>
                             <td style="text-align: right;">Rs. {total_equity_value:,.2f}</td>
                             <td style="text-align: right;" class="{foot_pnl_class}">{foot_sign}Rs. {net_equity_pnl:,.2f}</td>
                             <td style="text-align: right;" class="{foot_pnl_class}">{foot_sign}{equity_return_pct:.2f}%</td>
                             <td style="text-align: right; color: #475569;">—</td>
+                        </tr>
+                        <tr style="font-weight: 600; background: #f8fafc;">
+                            <td colspan="4">Realized Gains (Booked on Rotations, Net of Rs. {cum_fees:,.2f} Fees)</td>
+                            <td style="text-align: right; color: #64748b;">—</td>
+                            <td style="text-align: right; color: #64748b;">Reinvested</td>
+                            <td style="text-align: right;" class="{real_pnl_class}">{real_sign}Rs. {realized_pnl_net:,.2f}</td>
+                            <td style="text-align: right; color: #64748b;">—</td>
+                            <td style="text-align: right; color: #64748b;">—</td>
                         </tr>
                         <tr style="font-weight: 600; background: #f8fafc;">
                             <td colspan="4">Liquid Cash Reserve (Unallocated)</td>
@@ -1031,11 +1051,11 @@ def run_eod_agent():
                             <td style="text-align: right; color: #64748b;">0.00%</td>
                         </tr>
                         <tr style="font-weight: 800; font-size: 13px; border-top: 2px solid #cbd5e1; background: #f1f5f9;">
-                            <td colspan="4">TOTAL PORTFOLIO NAV</td>
-                            <td style="text-align: right;">Rs. 100,000.00</td>
+                            <td colspan="4">TOTAL PORTFOLIO NAV (Constant Rs. {initial_cap:,.2f} Base)</td>
+                            <td style="text-align: right;">Rs. {initial_cap:,.2f}</td>
                             <td style="text-align: right;">Rs. {total_account_nav:,.2f}</td>
-                            <td style="text-align: right;" class="{foot_pnl_class}">{foot_sign}Rs. {net_equity_pnl:,.2f}</td>
-                            <td style="text-align: right;" class="{foot_pnl_class}">{foot_sign}{account_return_pct:.2f}%</td>
+                            <td style="text-align: right;" class="{tot_pnl_class}">{tot_sign}Rs. {total_account_pnl:,.2f}</td>
+                            <td style="text-align: right;" class="{tot_pnl_class}">{tot_sign}{account_return_pct:.2f}%</td>
                             <td style="text-align: right; color: #475569;">—</td>
                         </tr>
                     </tfoot>

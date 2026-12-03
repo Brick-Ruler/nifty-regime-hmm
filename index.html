@@ -416,11 +416,11 @@
             </div>
 
             <div class="metric-card">
-                <div class="metric-title">Net Equity Profit / Loss</div>
-                <div class="metric-val mono" id="kpi-day-val" style="color: var(--green);">+₹367.60</div>
+                <div class="metric-title">Total Profit / Loss (vs ₹1L Start)</div>
+                <div class="metric-val mono" id="kpi-day-val" style="color: var(--green);">+₹0.00</div>
                 <div class="metric-sub">
-                    <span id="kpi-day-pct" class="pill-up">+0.37% Return</span>
-                    <span style="margin-left: 4px;">on Deployed Equities</span>
+                    <span id="kpi-day-pct" class="pill-up">+0.00% Overall</span>
+                    <span id="kpi-realized-sub" style="margin-left: 4px;">Realized: ₹0.00</span>
                 </div>
             </div>
 
@@ -524,26 +524,33 @@
                         <!-- Populated by JavaScript -->
                     </tbody>
                     <tfoot>
-                        <tr style="font-weight: 800; background: rgba(30, 41, 59, 0.7); border-top: 2px solid var(--border);">
-                            <td colspan="5">TOTAL INVESTED EQUITIES (Pure Stock Movement)</td>
-                            <td class="text-right mono" id="foot-equity-cost">₹98,220.60</td>
-                            <td class="text-right mono" id="foot-equity-val" style="color: #ffffff;">₹98,588.20</td>
-                            <td class="text-right mono" id="foot-equity-pnl" style="color: var(--green);">+₹367.60</td>
-                            <td class="text-right mono" id="foot-equity-pct" style="color: var(--green);">+0.37%</td>
+                        <tr style="font-weight: 800; background: #e2e8f0; border-top: 2px solid #cbd5e1;">
+                            <td colspan="5">TOTAL CURRENT EQUITIES (Open Positions)</td>
+                            <td class="text-right mono" id="foot-equity-cost">₹100,811.55</td>
+                            <td class="text-right mono" id="foot-equity-val" style="color: #ffffff;">₹102,367.74</td>
+                            <td class="text-right mono" id="foot-equity-pnl" style="color: var(--green);">+₹1,556.19</td>
+                            <td class="text-right mono" id="foot-equity-pct" style="color: var(--green);">+1.54%</td>
+                        </tr>
+                        <tr style="font-weight: 600; background: rgba(15, 23, 42, 0.85);">
+                            <td colspan="5" id="foot-realized-label">Realized Gains (Booked on Rotations, Net of Fees)</td>
+                            <td class="text-right mono" style="color: var(--text-muted);">—</td>
+                            <td class="text-right mono" style="color: var(--text-muted);">Reinvested</td>
+                            <td class="text-right mono" id="foot-realized-pnl" style="color: var(--green);">+₹0.00</td>
+                            <td class="text-right mono" id="foot-realized-pct" style="color: var(--text-muted);">—</td>
                         </tr>
                         <tr style="font-weight: 600; background: rgba(15, 23, 42, 0.8);">
                             <td colspan="5">Liquid Cash Buffer Reserve (Unallocated)</td>
-                            <td class="text-right mono" id="foot-cash-cost">₹1,779.40</td>
-                            <td class="text-right mono" id="foot-cash-val">₹1,779.40</td>
+                            <td class="text-right mono" id="foot-cash-cost">₹399.01</td>
+                            <td class="text-right mono" id="foot-cash-val">₹399.01</td>
                             <td class="text-right mono" style="color: var(--text-muted);">₹0.00</td>
                             <td class="text-right mono" style="color: var(--text-muted);">0.00%</td>
                         </tr>
                         <tr style="font-weight: 800; font-size: 14px; border-top: 2px solid var(--border); background: rgba(15, 23, 42, 1.0);">
-                            <td colspan="5">TOTAL ACCOUNT NET ASSET VALUE (NAV)</td>
-                            <td class="text-right mono">₹100,000.00</td>
-                            <td class="text-right mono" id="foot-total-val" style="color: #ffffff;">₹100,367.60</td>
-                            <td class="text-right mono" id="foot-total-pnl" style="color: var(--green);">+₹367.60</td>
-                            <td class="text-right mono" id="foot-total-pct" style="color: var(--green);">+0.37%</td>
+                            <td colspan="5">TOTAL ACCOUNT NAV (Constant ₹1,00,000.00 Base)</td>
+                            <td class="text-right mono">₹1,00,000.00</td>
+                            <td class="text-right mono" id="foot-total-val" style="color: #ffffff;">₹102,766.75</td>
+                            <td class="text-right mono" id="foot-total-pnl" style="color: var(--green);">+₹2,766.75</td>
+                            <td class="text-right mono" id="foot-total-pct" style="color: var(--green);">+2.77%</td>
                         </tr>
                     </tfoot>
                 </table>
@@ -613,7 +620,8 @@
             'PETRONET.NS': { cmp: 340.5, prev_close: 343.0, change_pct: -0.73 }
         };
 
-        let CASH_BUFFER = 1779.40;
+        let CASH_BUFFER = 399.01;
+        let CUMULATIVE_FEES = 0.0;
         const INITIAL_ACCOUNT_CAPITAL = 100000.0;
         let lastQuotesTimestamp = "2026-11-19 12:44:27";
 
@@ -665,30 +673,38 @@
                 totalCurrentEquity += curVal;
             });
 
-            // Pure Equity Return (Excludes Cash Buffer entirely!)
+            // Open Unrealized Equity P&L
             const netEquityPnL = totalCurrentEquity - totalInvestedCost;
             const equityReturnPct = totalInvestedCost > 0 ? (netEquityPnL / totalInvestedCost) * 100.0 : 0.0;
 
-            // Total Account NAV
+            // Total Account NAV & True Profit vs Constant ₹1,00,000.00 Starting Base
             const totalAccountNAV = totalCurrentEquity + CASH_BUFFER;
-            const accountNavReturnPct = ((totalAccountNAV - INITIAL_ACCOUNT_CAPITAL) / INITIAL_ACCOUNT_CAPITAL) * 100.0;
+            const totalAccountPnL = totalAccountNAV - INITIAL_ACCOUNT_CAPITAL;
+            const accountNavReturnPct = (totalAccountPnL / INITIAL_ACCOUNT_CAPITAL) * 100.0;
+            const realizedPnL = totalAccountPnL - netEquityPnL;
             const cashPct = totalAccountNAV > 0 ? (CASH_BUFFER / totalAccountNAV) * 100.0 : 0.0;
 
-            // Update Cards (Clean, Pure Equity Reporting)
+            // Update Cards
             document.getElementById('kpi-equity-val').innerText = formatINR(totalCurrentEquity);
             const costLabelEl = document.getElementById('kpi-equity-cost-label');
-            if (costLabelEl) costLabelEl.innerText = `vs ${formatINR(totalInvestedCost)} Cost`;
+            if (costLabelEl) costLabelEl.innerText = `vs ${formatINR(totalInvestedCost)} Open Cost`;
             const pnlEl = document.getElementById('kpi-equity-pnl');
             const signPnl = netEquityPnL >= 0 ? '+' : '';
             pnlEl.innerText = `${signPnl}${formatINR(netEquityPnL)} (${signPnl}${equityReturnPct.toFixed(2)}%)`;
             pnlEl.className = netEquityPnL >= 0 ? 'pill-up' : 'pill-down';
 
+            const totSign = totalAccountPnL >= 0 ? '+' : '';
             const dayValEl = document.getElementById('kpi-day-val');
             const dayPctEl = document.getElementById('kpi-day-pct');
-            dayValEl.innerText = `${signPnl}${formatINR(netEquityPnL)}`;
-            dayValEl.style.color = netEquityPnL >= 0 ? 'var(--green)' : 'var(--red)';
-            dayPctEl.innerText = `${signPnl}${equityReturnPct.toFixed(2)}% Return`;
-            dayPctEl.className = netEquityPnL >= 0 ? 'pill-up' : 'pill-down';
+            dayValEl.innerText = `${totSign}${formatINR(totalAccountPnL)}`;
+            dayValEl.style.color = totalAccountPnL >= 0 ? 'var(--green)' : 'var(--red)';
+            dayPctEl.innerText = `${totSign}${accountNavReturnPct.toFixed(2)}% Overall`;
+            dayPctEl.className = totalAccountPnL >= 0 ? 'pill-up' : 'pill-down';
+            const realSubEl = document.getElementById('kpi-realized-sub');
+            if (realSubEl) {
+                const rSign = realizedPnL >= 0 ? '+' : '';
+                realSubEl.innerText = `Realized: ${rSign}${formatINR(realizedPnL)} • Fees: ${formatINR(CUMULATIVE_FEES)}`;
+            }
 
             document.getElementById('kpi-cash-val').innerText = formatINR(CASH_BUFFER);
             const cashPillEl = document.getElementById('kpi-cash-pct-pill');
@@ -744,16 +760,26 @@
             footEquityPct.innerText = `${signPnl}${equityReturnPct.toFixed(2)}%`;
             footEquityPct.style.color = netEquityPnL >= 0 ? 'var(--green)' : 'var(--red)';
 
+            const footRealizedEl = document.getElementById('foot-realized-pnl');
+            if (footRealizedEl) {
+                const rSign = realizedPnL >= 0 ? '+' : '';
+                footRealizedEl.innerText = `${rSign}${formatINR(realizedPnL)}`;
+                footRealizedEl.style.color = realizedPnL >= 0 ? 'var(--green)' : 'var(--red)';
+            }
+            const footRealPctEl = document.getElementById('foot-realized-pct');
+            if (footRealPctEl) {
+                footRealPctEl.innerText = `Fees: ${formatINR(CUMULATIVE_FEES)}`;
+            }
             const footCashCost = document.getElementById('foot-cash-cost');
             if (footCashCost) footCashCost.innerText = formatINR(CASH_BUFFER);
             document.getElementById('foot-cash-val').innerText = formatINR(CASH_BUFFER);
             document.getElementById('foot-total-val').innerText = formatINR(totalAccountNAV);
             const footTotalPnL = document.getElementById('foot-total-pnl');
             const footTotalPct = document.getElementById('foot-total-pct');
-            footTotalPnL.innerText = `${signPnl}${formatINR(totalAccountNAV - INITIAL_ACCOUNT_CAPITAL)}`;
-            footTotalPnL.style.color = (totalAccountNAV - INITIAL_ACCOUNT_CAPITAL) >= 0 ? 'var(--green)' : 'var(--red)';
-            footTotalPct.innerText = `${signPnl}${accountNavReturnPct.toFixed(2)}%`;
-            footTotalPct.style.color = (totalAccountNAV - INITIAL_ACCOUNT_CAPITAL) >= 0 ? 'var(--green)' : 'var(--red)';
+            footTotalPnL.innerText = `${totSign}${formatINR(totalAccountPnL)}`;
+            footTotalPnL.style.color = totalAccountPnL >= 0 ? 'var(--green)' : 'var(--red)';
+            footTotalPct.innerText = `${totSign}${accountNavReturnPct.toFixed(2)}%`;
+            footTotalPct.style.color = totalAccountPnL >= 0 ? 'var(--green)' : 'var(--red)';
         }
 
         async function fetchLiveQuotes(isManual = false) {
@@ -793,6 +819,7 @@
 
             if (ledgerData) {
                 if (ledgerData.cash_buffer != null) CASH_BUFFER = ledgerData.cash_buffer;
+                if (ledgerData.cumulative_friction_paid != null) CUMULATIVE_FEES = ledgerData.cumulative_friction_paid;
                 const isDef = (ledgerData.active_regime || '').startsWith('DEFENSIVE');
                 if (ledgerData.regime_intel) {
                     const r = ledgerData.regime_intel;

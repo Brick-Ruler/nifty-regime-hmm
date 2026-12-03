@@ -207,15 +207,20 @@ def run_premarket_sentinel():
         bias_color = "#2563eb"
         indicative_mood = "Balanced global backdrop. Domestic morning cues will drive opening price action."
 
-    # 2. Portfolio Opening Baseline Metrics (Pure Equity Basis)
+    # 2. Portfolio Opening Baseline Metrics (Constant ₹1,00,000 Starting Base)
+    initial_cap = round(ledger.get('initial_portfolio_value', 100000.0), 2)
     invested_cost = round(ledger.get('invested_equity_cost', 98220.60), 2)
     current_val = round(ledger.get('current_equity_value', 101662.40), 2)
     net_pnl = round(ledger.get('equity_pnl', 3441.80), 2)
     pnl_pct = round(ledger.get('equity_pnl_pct', 3.50), 2)
     cash_buffer = round(ledger.get('cash_buffer', 1779.40), 2)
-    account_nav = round(ledger.get('total_account_nav', 103441.80), 2)
+    account_nav = round(ledger.get('total_account_nav', current_val + cash_buffer), 2)
+    total_account_pnl = round(account_nav - initial_cap, 2)
+    total_account_pct = round((total_account_pnl / initial_cap) * 100.0, 2) if initial_cap > 0 else 0.0
     pnl_class = "text-green" if net_pnl >= 0 else "text-red"
     pnl_sign = "+" if net_pnl >= 0 else ""
+    tot_class = "text-green" if total_account_pnl >= 0 else "text-red"
+    tot_sign = "+" if total_account_pnl >= 0 else ""
 
     # 3. Company Disclosures & News Filter (All Currently Active Holdings)
     print("Running Corporate Announcement & News Sentinel across Portfolio...")
@@ -337,7 +342,7 @@ def run_premarket_sentinel():
                     <div class="stat-box">
                         <div class="val-sub">Account NAV</div>
                         <div class="val-large" style="color: #7c3aed;">Rs. {account_nav:,.2f}</div>
-                        <div class="val-sub"><span class="{pnl_class}">{pnl_sign}Rs. {net_pnl:,.2f} Overall</span></div>
+                        <div class="val-sub"><span class="{tot_class}">{tot_sign}Rs. {total_account_pnl:,.2f} ({tot_sign}{total_account_pct:.2f}% vs ₹1L)</span></div>
                     </div>
                 </div>
             </div>
