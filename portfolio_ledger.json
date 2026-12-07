@@ -282,27 +282,11 @@
       "vix_cmp": 15.52,
       "realized_vol_20d": 18.25,
       "gross_realized_pnl": 0.0,
-      "fee": 0.0,
-      "net_realized_pnl": 0.0,
-      "nav_after": 100000.0,
-      "cash_after": 1779.4,
-      "note": "Initial allocation of Rs. 98,220.60 into 8 Aggressive Champions (Rs. 1,779.40 cash reserve)."
-    },
-    {
-      "date": "2026-11-30 14:29",
-      "action": "CASH_DEPLOYMENT_COMBO_A",
-      "regime_transition": "AGGRESSIVE GROWTH (HOLD)",
-      "p_calm": 95.9,
-      "p_panic": 4.1,
-      "nifty_cmp": 25971.55,
-      "vix_cmp": 15.52,
-      "realized_vol_20d": 19.34,
-      "gross_realized_pnl": 0.0,
       "fee": 1.61,
       "net_realized_pnl": -1.61,
-      "nav_after": 103499.69,
+      "nav_after": 100000.0,
       "cash_after": 164.29,
-      "note": "Deployed idle cash buffer at Monday Nov 30 opening prices (1x INDHOTEL + 2x FEDERALBNK).",
+      "note": "Initial allocation of Rs. 98,220.60 into 8 Aggressive Champions (Rs. 1,779.40 cash reserve). Consolidated Nov 30 residual cash deployment (2 orders, fee ₹1.61).",
       "orders": [
         {
           "ticker": "INDHOTEL.NS",
@@ -470,11 +454,11 @@
       "vix_cmp": 15.06,
       "realized_vol_20d": 19.34,
       "gross_realized_pnl": 137.87,
-      "fee": 170.43,
-      "net_realized_pnl": -32.56,
+      "fee": 175.07,
+      "net_realized_pnl": -37.2,
       "nav_after": 102319.12,
-      "cash_after": 2430.42,
-      "note": "Bayesian recovery (P(Panic) = 22.9% <= 40.0%). Exited 8 Defensive Fortresses & concentrated back into 8 Aggressive Champions.",
+      "cash_after": 104.18,
+      "note": "Bayesian recovery (P(Panic) = 22.9% <= 40.0%). Exited 8 Defensive Fortresses & concentrated back into 8 Aggressive Champions. Consolidated Dec 7 residual cash sweep (BUY_SWEEP 1 BALKRISIND.NS @ ₹2,321.60, fee ₹4.64).",
       "orders": [
         {
           "ticker": "COLPAL.NS",
@@ -610,25 +594,7 @@
           "price": 2356.7,
           "value": 4713.4,
           "realized_pnl": 0.0
-        }
-      ]
-    },
-    {
-      "date": "2026-12-07 15:15",
-      "action": "RESIDUAL_CASH_SWEEP",
-      "regime_transition": "AGGRESSIVE GROWTH -> AGGRESSIVE GROWTH",
-      "p_calm": 92.4,
-      "p_panic": 7.6,
-      "nifty_cmp": 25921.2,
-      "vix_cmp": 15.06,
-      "realized_vol_20d": 19.34,
-      "gross_realized_pnl": 0.0,
-      "fee": 4.64,
-      "net_realized_pnl": -4.64,
-      "nav_after": 104169.18,
-      "cash_after": 104.18,
-      "note": "Residual cash sweep: deployed idle cash into lowest-weighted Aggressive Champion BALKRISIND.NS (1 share @ \u20b92,321.60).",
-      "orders": [
+        },
         {
           "ticker": "BALKRISIND.NS",
           "name": "Balkrishna Ind (BKT)",
