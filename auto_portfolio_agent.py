@@ -18,7 +18,12 @@ import sys
 import json
 import math
 import subprocess
-from datetime import datetime
+from datetime import datetime, timezone, timedelta
+
+IST_TZ = timezone(timedelta(hours=5, minutes=30))
+
+def get_ist_now():
+    return datetime.now(timezone.utc).astimezone(IST_TZ)
 
 BASE_DIR = os.path.dirname(os.path.abspath(__file__))
 if BASE_DIR not in sys.path:
@@ -61,11 +66,25 @@ LEDGER_FILE = os.path.join(BASE_DIR, "portfolio_ledger.json")
 BRIEF_HTML_FILE = os.path.join(BASE_DIR, "latest_email_brief.html")
 RECIPIENT_EMAIL = os.environ.get("RECIPIENT_EMAIL") or "neal17022006@gmail.com"
 
-def compute_portfolio_20d_realized_vol():
+def compute_portfolio_20d_realized_vol(ledger=None):
     """
     Computes annualized 20-day realized volatility of the portfolio basket.
-    Reads screened_universe_data.csv. Falls back safely to 17.72% if unavailable.
+    Prefers live NAV returns from ledger['history'] (>= 10 daily returns),
+    falling back to screened_universe_data.csv if history is still short.
     """
+    if ledger and isinstance(ledger.get('history'), list) and len(ledger['history']) >= 11:
+        hist = ledger['history'][-21:]
+        nav_rets = []
+        for i in range(1, len(hist)):
+            prev_v = hist[i - 1].get('value', 0.0)
+            curr_v = hist[i].get('value', 0.0)
+            if prev_v and prev_v > 0:
+                nav_rets.append(((curr_v - prev_v) / prev_v) * 100.0)
+        if len(nav_rets) >= 10:
+            m = sum(nav_rets) / len(nav_rets)
+            var = sum((x - m) ** 2 for x in nav_rets) / (len(nav_rets) - 1)
+            return max(5.0, round(math.sqrt(var) * math.sqrt(252), 2))
+
     csv_file = os.path.join(BASE_DIR, "screened_universe_data.csv")
     if os.path.exists(csv_file):
         try:
@@ -84,7 +103,7 @@ def compute_portfolio_20d_realized_vol():
                         rets.append(float(r['nifty_ret']))
                 if len(rets) >= 10:
                     m = sum(rets) / len(rets)
-                    var = sum((x - m)**2 for x in rets) / len(rets)
+                    var = sum((x - m)**2 for x in rets) / (len(rets) - 1)
                     return max(5.0, round(math.sqrt(var) * math.sqrt(252), 2))
         except Exception as e:
             print(f"Vol calculation error: {e}")
@@ -485,8 +504,9 @@ def run_eod_agent():
     print("=" * 80)
     print("   AUTONOMOUS HMM AGENT: EOD EXECUTION & COMPREHENSIVE BRIEFING (3:15 PM)  ")
     print("=" * 80)
-    now_str = datetime.now().strftime('%Y-%m-%d %H:%M:%S')
-    today_str = datetime.now().strftime('%Y-%m-%d')
+    now_ist = get_ist_now()
+    now_str = now_ist.strftime('%Y-%m-%d %H:%M:%S')
+    today_str = now_ist.strftime('%Y-%m-%d')
     print(f"Timestamp: {now_str}")
 
     if not os.path.exists(LEDGER_FILE):
@@ -495,13 +515,15 @@ def run_eod_agent():
     with open(LEDGER_FILE, 'r', encoding='utf-8') as f:
         ledger = json.load(f)
 
-    # 1. Fetch live market signals
+    # 1. Fetch live market signals (fall back to last recorded ledger close, never hardcoded Nov price)
+    last_hist = ledger.get('history', [{}])[-1] if ledger.get('history') else {}
+    last_ri = ledger.get('regime_intel', {})
     nifty_price, nifty_ret = fetch_latest_quote("^NSEI")
     vix_price, vix_ret = fetch_latest_quote("^INDIAVIX")
     midcap_price, midcap_ret = fetch_latest_quote("MID150BEES.NS")
-    nifty_price = nifty_price or 25387.40
-    vix_price = vix_price or 15.52
-    midcap_price = midcap_price or ledger.get('history', [{}])[-1].get('midcap_close', 231.87)
+    nifty_price = nifty_price or last_hist.get('nifty_close', 25387.40)
+    vix_price = vix_price or last_ri.get('vix_cmp', 15.52)
+    midcap_price = midcap_price or last_hist.get('midcap_close', 231.87)
 
     # 2. Compute HMM Forward Filter (Asymmetric Downside Semi-Variance)
     # Standard Quantitative Modeling: Bull momentum (r > mu0) is upside drift, NOT panic volatility.
@@ -556,7 +578,7 @@ def run_eod_agent():
         'current_liquid_cash_weight': 0.0,
         'status': 'NORMAL_FULL_EXPOSURE'
     })
-    realized_vol_20d = compute_portfolio_20d_realized_vol()
+    realized_vol_20d = compute_portfolio_20d_realized_vol(ledger)
     tgt_vol = vol_cfg.get('target_annualized_vol', 21.0)
     deadband = vol_cfg.get('rebalance_deadband', 0.15)
     current_eq_w = vol_cfg.get('current_equity_weight', 1.0)
@@ -641,7 +663,10 @@ def run_eod_agent():
         total_equity_value += val
         
         buy_p = h.get('buy_price', cmp)
-        inv_cost = round(h['shares'] * buy_p, 2)
+        if h['shares'] > 0:
+            inv_cost = round(h['invested_cost'], 2) if h.get('invested_cost', 0.0) > 0 else round(h['shares'] * buy_p, 2)
+        else:
+            inv_cost = 0.0
         h['invested_cost'] = inv_cost
         h['day_change_pct'] = round(daily_r, 2)
         prev_p = round(cmp / (1.0 + (daily_r / 100.0)), 2) if (1.0 + (daily_r / 100.0)) > 0 else cmp
@@ -707,8 +732,9 @@ def run_eod_agent():
                 h = ledger['holdings'][sym]
                 target_amt = total_cap * (new_eq_w / 16.0)
                 cmp = h['cmp']
-                target_sh = max(1, round(target_amt / cmp))
                 curr_sh = h['shares']
+                max_add = int(max(0.0, (ledger['cash_buffer'] * 0.996)) // cmp)
+                target_sh = min(max(1, round(target_amt / cmp)), curr_sh + max_add)
                 diff = target_sh - curr_sh
                 if diff != 0:
                     order_rpnl = round(abs(diff) * (cmp - h.get('buy_price', cmp)), 2) if diff < 0 else 0.0
@@ -738,7 +764,7 @@ def run_eod_agent():
                 target_sh = min(int(per_def_budget // cmp), curr_sh + max_afford)
                 diff = target_sh - curr_sh
                 if diff != 0:
-                    transactions.append({'ticker': sym, 'name': name, 'action': 'ADD_DEFENSIVE', 'shares': abs(diff), 'price': cmp})
+                    transactions.append({'ticker': sym, 'name': name, 'action': 'ADD_DEFENSIVE', 'shares': abs(diff), 'price': cmp, 'value': round(abs(diff) * cmp, 2), 'realized_pnl': 0.0})
                     h['shares'] = target_sh
                     h['buy_price'] = cmp
                     h['invested_cost'] = round(target_sh * cmp, 2)
@@ -856,7 +882,9 @@ def run_eod_agent():
         equity_return_pct = ledger['equity_pnl_pct']
         cash_buffer = ledger['cash_buffer']
         total_account_nav = ledger['total_account_nav']
-        account_return_pct = round(((total_account_nav - 100000.0) / 100000.0) * 100.0, 2)
+        total_account_pnl = round(total_account_nav - initial_cap, 2)
+        account_return_pct = round((total_account_pnl / initial_cap) * 100.0, 2) if initial_cap > 0 else 0.0
+        realized_pnl_net = round(total_account_pnl - net_equity_pnl, 2)
 
         active_stock_movers = []
         for sym, h in ledger['holdings'].items():
@@ -906,12 +934,14 @@ def run_eod_agent():
         'model_thinking': thinking_msg
     }
 
+    day_pnl_total = round(sum(ledger['holdings'][s].get('day_pnl', 0.0) for s in ledger['holdings'] if ledger['holdings'][s].get('shares', 0) > 0), 2)
+    day_pnl_pct_total = round((day_pnl_total / total_equity_value) * 100.0, 2) if total_equity_value > 0 else 0.0
     ledger['last_updated'] = now_str
     ledger['overall_pnl'] = total_account_pnl
     ledger['overall_pnl_pct'] = account_return_pct
     ledger['realized_pnl_net'] = realized_pnl_net
-    ledger['day_pnl'] = net_equity_pnl
-    ledger['day_pnl_pct'] = equity_return_pct
+    ledger['day_pnl'] = day_pnl_total
+    ledger['day_pnl_pct'] = day_pnl_pct_total
 
     if not ledger.get('history'):
         ledger['history'] = []

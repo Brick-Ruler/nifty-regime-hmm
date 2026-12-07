@@ -680,7 +680,7 @@
 
             ACTIVE_HOLDINGS.forEach(stock => {
                 const q = liveQuotesCache[stock.ns] || { cmp: stock.baseCost, prev_close: stock.baseCost, change_pct: 0 };
-                const cost = stock.shares * stock.baseCost;
+                const cost = stock.investedCost != null ? stock.investedCost : (stock.shares * stock.baseCost);
                 const curVal = stock.shares * q.cmp;
                 totalInvestedCost += cost;
                 totalCurrentEquity += curVal;
@@ -732,7 +732,7 @@
             let rowsHTML = '';
             ACTIVE_HOLDINGS.forEach(stock => {
                 const q = liveQuotesCache[stock.ns] || { cmp: stock.baseCost, prev_close: stock.baseCost, change_pct: 0 };
-                const cost = stock.shares * stock.baseCost;
+                const cost = stock.investedCost != null ? stock.investedCost : (stock.shares * stock.baseCost);
                 const curVal = stock.shares * q.cmp;
                 const pnl = curVal - cost;
                 const pnlPct = cost > 0 ? (pnl / cost) * 100.0 : 0.0;
@@ -869,6 +869,7 @@
                                 sector: h.sector || (h.basket === 'DEFENSIVE' ? 'Defensive' : 'Growth'),
                                 shares: h.shares,
                                 baseCost: h.buy_price || h.cmp || 0,
+                                investedCost: h.invested_cost != null ? Number(h.invested_cost) : (h.shares * (h.buy_price || h.cmp || 0)),
                                 ns: ns
                             });
                         }

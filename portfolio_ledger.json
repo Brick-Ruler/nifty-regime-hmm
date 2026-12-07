@@ -10,7 +10,7 @@
     "target_annualized_vol": 21.0,
     "rebalance_deadband": 0.15,
     "rolling_lookback_sessions": 20,
-    "current_portfolio_realized_vol": 19.34,
+    "current_portfolio_realized_vol": 19.79,
     "current_equity_weight": 1.0,
     "current_liquid_cash_weight": 0.0,
     "status": "NORMAL_FULL_EXPOSURE",
@@ -286,7 +286,7 @@
       "net_realized_pnl": -1.61,
       "nav_after": 100000.0,
       "cash_after": 164.29,
-      "note": "Initial allocation of Rs. 98,220.60 into 8 Aggressive Champions (Rs. 1,779.40 cash reserve). Consolidated Nov 30 residual cash deployment (2 orders, fee ₹1.61).",
+      "note": "Initial allocation of Rs. 98,220.60 into 8 Aggressive Champions (Rs. 1,779.40 cash reserve). Consolidated Nov 30 residual cash deployment (2 orders, fee \u20b91.61).",
       "orders": [
         {
           "ticker": "INDHOTEL.NS",
@@ -458,7 +458,7 @@
       "net_realized_pnl": -37.2,
       "nav_after": 102319.12,
       "cash_after": 104.18,
-      "note": "Bayesian recovery (P(Panic) = 22.9% <= 40.0%). Exited 8 Defensive Fortresses & concentrated back into 8 Aggressive Champions. Consolidated Dec 7 residual cash sweep (BUY_SWEEP 1 BALKRISIND.NS @ ₹2,321.60, fee ₹4.64).",
+      "note": "Bayesian recovery (P(Panic) = 22.9% <= 40.0%). Exited 8 Defensive Fortresses & concentrated back into 8 Aggressive Champions. Consolidated Dec 7 residual cash sweep (BUY_SWEEP 1 BALKRISIND.NS @ \u20b92,321.60, fee \u20b94.64).",
       "orders": [
         {
           "ticker": "COLPAL.NS",
@@ -714,9 +714,9 @@
       "regime": "AGGRESSIVE GROWTH"
     }
   ],
-  "last_updated": "2026-12-07 23:19:42",
-  "day_pnl": 2996.03,
-  "day_pnl_pct": 2.96,
+  "last_updated": "2026-12-07 23:42:48",
+  "day_pnl": 1819.95,
+  "day_pnl_pct": 1.75,
   "overall_pnl": 4169.18,
   "overall_pnl_pct": 4.17,
   "regime_intel": {
@@ -729,14 +729,14 @@
       0.229
     ],
     "panic_threshold": 65.0,
-    "realized_vol_20d": 19.34,
+    "realized_vol_20d": 19.79,
     "target_vol": 21.0,
     "equity_weight_pct": 100.0,
     "cash_weight_pct": 0.0,
     "nifty_cmp": 25921.2,
     "midcap_cmp": 236.09,
     "vix_cmp": 15.06,
-    "model_thinking": "Hamilton forward filter indicates 92.4% Calm Bull confidence. With 20-day realized volatility (19.3%) safely under the 21.0% target, the system maintains 100% equity concentration in the 8 Aggressive Champions with zero cash drag."
+    "model_thinking": "Hamilton forward filter indicates 92.4% Calm Bull confidence. With 20-day realized volatility (19.8%) safely under the 21.0% target, the system maintains 100% equity concentration in the 8 Aggressive Champions with zero cash drag."
   },
   "invested_equity_cost": 101068.97,
   "current_equity_value": 104065.0,
