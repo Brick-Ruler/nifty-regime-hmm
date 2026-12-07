@@ -17,10 +17,10 @@
     "last_rebalance_date": "2026-11-18"
   },
   "liquid_cash_buffer": 0.0,
-  "cash_buffer": 2430.42,
-  "equity_value": 101743.4,
-  "total_portfolio_value": 104173.82,
-  "cumulative_friction_paid": 359.2,
+  "cash_buffer": 104.18,
+  "equity_value": 104065.0,
+  "total_portfolio_value": 104169.18,
+  "cumulative_friction_paid": 363.84,
   "holdings": {
     "PERSISTENT.NS": {
       "name": "Persistent Systems",
@@ -116,16 +116,16 @@
       "name": "Balkrishna Ind (BKT)",
       "basket": "AGGRESSIVE",
       "sector": "Auto Ancillary",
-      "shares": 5,
-      "buy_price": 2314.52,
+      "shares": 6,
+      "buy_price": 2315.7,
       "cmp": 2321.6,
-      "current_value": 11608.0,
+      "current_value": 13929.6,
       "prev_close": 2356.72,
       "day_change_pct": -1.49,
-      "day_pnl": -175.6,
+      "day_pnl": -210.72,
       "unrealized_pnl": 35.4,
-      "unrealized_pnl_pct": 0.31,
-      "invested_cost": 11572.6
+      "unrealized_pnl_pct": 0.25,
+      "invested_cost": 13894.2
     },
     "DIXON.NS": {
       "name": "Dixon Technologies",
@@ -612,6 +612,33 @@
           "realized_pnl": 0.0
         }
       ]
+    },
+    {
+      "date": "2026-12-07 15:15",
+      "action": "RESIDUAL_CASH_SWEEP",
+      "regime_transition": "AGGRESSIVE GROWTH -> AGGRESSIVE GROWTH",
+      "p_calm": 92.4,
+      "p_panic": 7.6,
+      "nifty_cmp": 25921.2,
+      "vix_cmp": 15.06,
+      "realized_vol_20d": 19.34,
+      "gross_realized_pnl": 0.0,
+      "fee": 4.64,
+      "net_realized_pnl": -4.64,
+      "nav_after": 104169.18,
+      "cash_after": 104.18,
+      "note": "Residual cash sweep: deployed idle cash into lowest-weighted Aggressive Champion BALKRISIND.NS (1 share @ \u20b92,321.60).",
+      "orders": [
+        {
+          "ticker": "BALKRISIND.NS",
+          "name": "Balkrishna Ind (BKT)",
+          "action": "BUY_SWEEP",
+          "shares": 1,
+          "price": 2321.6,
+          "value": 2321.6,
+          "realized_pnl": 0.0
+        }
+      ]
     }
   ],
   "history": [
@@ -715,16 +742,16 @@
     },
     {
       "date": "2026-12-07",
-      "value": 104173.82,
+      "value": 104169.18,
       "nifty_close": 25921.2,
       "midcap_close": 236.09,
       "regime": "AGGRESSIVE GROWTH"
     }
   ],
-  "last_updated": "2026-12-07 22:49:00",
+  "last_updated": "2026-12-07 23:19:42",
   "day_pnl": 2996.03,
-  "day_pnl_pct": 3.03,
-  "overall_pnl": 4173.82,
+  "day_pnl_pct": 2.96,
+  "overall_pnl": 4169.18,
   "overall_pnl_pct": 4.17,
   "regime_intel": {
     "active_regime": "CALM BULL (AGGRESSIVE GROWTH)",
@@ -745,11 +772,11 @@
     "vix_cmp": 15.06,
     "model_thinking": "Hamilton forward filter indicates 92.4% Calm Bull confidence. With 20-day realized volatility (19.3%) safely under the 21.0% target, the system maintains 100% equity concentration in the 8 Aggressive Champions with zero cash drag."
   },
-  "invested_equity_cost": 98747.37,
-  "current_equity_value": 101743.4,
+  "invested_equity_cost": 101068.97,
+  "current_equity_value": 104065.0,
   "equity_pnl": 2996.03,
-  "equity_pnl_pct": 3.03,
-  "total_account_nav": 104173.82,
+  "equity_pnl_pct": 2.96,
+  "total_account_nav": 104169.18,
   "weekend_sentinel": {
     "timestamp": "2026-12-07 04:02:11 IST",
     "risk_flag": "ELEVATED_CAUTION",
@@ -825,5 +852,5 @@
     ]
   },
   "initial_midcap150_close": 231.87,
-  "realized_pnl_net": 1177.79
+  "realized_pnl_net": 1173.15
 }

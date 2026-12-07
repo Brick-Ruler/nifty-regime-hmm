@@ -790,6 +790,31 @@ def run_eod_agent():
                     ledger['cash_buffer'] -= (diff * cmp)
                     turnover_val += abs(diff) * cmp
 
+        if new_regime == "AGGRESSIVE GROWTH" and ledger['cash_buffer'] > 300:
+            # Residual cash-sweep pass: deploy leftover cash into the lowest-weighted champion(s)
+            bought_any = True
+            while bought_any and ledger['cash_buffer'] > 300:
+                bought_any = False
+                for sym, name, _ in sorted(AGG_STOCKS, key=lambda x: ledger['holdings'][x[0]]['current_value']):
+                    h = ledger['holdings'][sym]
+                    cmp = h['cmp']
+                    if cmp > 0 and ledger['cash_buffer'] >= (cmp * 1.0025 + turnover_val * 0.0020):
+                        curr_sh = h['shares']
+                        new_sh = curr_sh + 1
+                        old_cost = h.get('invested_cost', curr_sh * h.get('buy_price', cmp))
+                        new_cost = round(old_cost + cmp, 2)
+                        h['buy_price'] = round(new_cost / new_sh, 2)
+                        h['invested_cost'] = new_cost
+                        h['shares'] = new_sh
+                        h['current_value'] = round(new_sh * cmp, 2)
+                        h['unrealized_pnl'] = round(h['current_value'] - h['invested_cost'], 2)
+                        h['unrealized_pnl_pct'] = round((h['unrealized_pnl'] / h['invested_cost']) * 100.0, 2) if h['invested_cost'] > 0 else 0.0
+                        ledger['cash_buffer'] -= cmp
+                        turnover_val += cmp
+                        transactions.append({'ticker': sym, 'name': name, 'action': 'BUY_SWEEP', 'shares': 1, 'price': cmp, 'value': round(cmp, 2), 'realized_pnl': 0.0})
+                        bought_any = True
+                        break
+
         fee = round(turnover_val * 0.0020, 2)
         ledger['cumulative_friction_paid'] = round(ledger.get('cumulative_friction_paid', 0.0) + fee, 2)
         ledger['cash_buffer'] = round(ledger['cash_buffer'] - fee, 2)
