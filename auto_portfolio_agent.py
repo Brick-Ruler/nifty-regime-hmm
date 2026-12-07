@@ -508,7 +508,14 @@ def run_eod_agent():
     mu = [0.075, -0.22]
     sigma = [0.65, 2.05]
     A = [[0.965, 0.035], [0.115, 0.885]]
-    prior = [0.90, 0.10] if ledger.get('active_regime', '').startswith('AGGRESSIVE') or ledger.get('active_regime', '').startswith('CALM') else [0.20, 0.80]
+    ri = ledger.get('regime_intel', {})
+    if ri.get('prior_date') == today_str and ri.get('day_start_prior'):
+        prior = ri['day_start_prior']
+    elif ri.get('p_calm') is not None and ri.get('p_panic') is not None:
+        pc = max(2.0, min(98.0, float(ri['p_calm']))) / 100.0
+        prior = [pc, 1.0 - pc]
+    else:
+        prior = [0.90, 0.10] if ledger.get('active_regime', '').startswith('AGGRESSIVE') or ledger.get('active_regime', '').startswith('CALM') else [0.20, 0.80]
 
     p0_prior = prior[0] * A[0][0] + prior[1] * A[1][0]
     p1_prior = prior[0] * A[0][1] + prior[1] * A[1][1]
@@ -847,10 +854,22 @@ def run_eod_agent():
     nifty_total_return = round(((nifty_price - init_nifty) / init_nifty) * 100.0, 2)
     alpha = round(equity_return_pct - nifty_total_return, 2)
 
+    if new_regime != "DEFENSIVE QUALITY":
+        thinking_msg = (
+            f"Hamilton forward filter indicates {p_calm:.1f}% Calm Bull confidence. With 20-day realized volatility ({realized_vol_20d:.1f}%) "
+            f"safely under the 21.0% target, the system maintains 100% equity concentration in the 8 Aggressive Champions with zero cash drag."
+        )
+    elif regime_flipped:
+        thinking_msg = f"P(Panic) breached the 65.0% threshold ({p_panic:.1f}%). Deployed 8 Defensive Fortresses for portfolio capital protection."
+    else:
+        thinking_msg = f"Holding 16-stock Defensive Fortress shield (P(Panic) = {p_panic:.1f}%). Waiting for P(Panic) <= 40.0% to rotate back to Aggressive Champions."
+
     ledger['regime_intel'] = {
         'active_regime': f"CALM BULL (AGGRESSIVE GROWTH)" if new_regime != "DEFENSIVE QUALITY" else "PANIC BEAR (DEFENSIVE FORTRESS)",
         'p_calm': round(p_calm, 1),
         'p_panic': round(p_panic, 1),
+        'prior_date': today_str,
+        'day_start_prior': [round(prior[0], 4), round(prior[1], 4)],
         'panic_threshold': 65.0,
         'realized_vol_20d': round(realized_vol_20d, 2),
         'target_vol': 21.0,
@@ -859,12 +878,7 @@ def run_eod_agent():
         'nifty_cmp': nifty_price,
         'midcap_cmp': midcap_price,
         'vix_cmp': vix_price,
-        'model_thinking': (
-            f"Hamilton forward filter indicates {p_calm:.1f}% Calm Bull confidence. With 20-day realized volatility ({realized_vol_20d:.1f}%) "
-            f"safely under the 21.0% target, the system maintains 100% equity concentration in the 8 Aggressive Champions with zero cash drag."
-        ) if new_regime != "DEFENSIVE QUALITY" else (
-            f"P(Panic) breached the 65.0% threshold ({p_panic:.1f}%). Deployed 8 Defensive Fortresses for portfolio capital protection."
-        )
+        'model_thinking': thinking_msg
     }
 
     ledger['last_updated'] = now_str
