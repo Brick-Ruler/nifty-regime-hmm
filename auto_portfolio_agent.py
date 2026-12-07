@@ -339,7 +339,7 @@ def run_morning_circuit_breaker():
                 </tr>
                 <tr style="border-bottom: 1px solid #e2e8f0;">
                     <td style="padding: 6px 8px;"><strong>📉 If 20D Vol > 21.2%:</strong></td>
-                    <td style="padding: 6px 8px; color: #1d4ed8;">Exceeds 15% deadband; trims equity to ~85% and parks 15% in Liquid BeES (earning 6.5% p.a.).</td>
+                    <td style="padding: 6px 8px; color: #1d4ed8;">Exceeds 15% deadband; trims equity to ~85% and parks 15% in idle cash (0.0% yield).</td>
                 </tr>
                 <tr style="background: #f0fdf4;">
                     <td style="padding: 6px 8px;"><strong>🟢 If Market Stays Calm:</strong></td>
@@ -594,7 +594,7 @@ def run_eod_agent():
         )
         reasoning_points.append(
             f"<strong>Volatility Target ({tgt_vol:.1f}%):</strong> 20-Day Portfolio Realized Volatility is <strong>{realized_vol_20d:.1f}%</strong>. "
-            f"Gross Allocation: <strong>{new_eq_w*100:.1f}% Equity / {new_cash_w*100:.1f}% Liquid Cash (Yielding 6.5% p.a.)</strong>. "
+            f"Gross Allocation: <strong>{new_eq_w*100:.1f}% Equity / {new_cash_w*100:.1f}% Cash Buffer (0.0% Yield)</strong>. "
             f"{'Deadband filter (15%) suppressed friction trade today.' if not vol_rebalanced else 'Vol Target Rebalance executed to maintain risk budget.'}"
         )
         reasoning_points.append(

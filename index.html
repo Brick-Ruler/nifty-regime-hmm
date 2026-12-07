@@ -492,7 +492,7 @@
 
             <div style="font-size: 11px; color: var(--text-muted); display: flex; justify-content: space-between; flex-wrap: wrap; gap: 8px;">
                 <span>📊 <strong>6.76-Yr Backtest Baseline (2019–2026):</strong> CAGR <strong style="color: var(--green);">34.6%</strong> &bull; Sharpe <strong>1.44</strong> &bull; Sortino <strong>2.01</strong> &bull; Calmar <strong>1.29</strong> &bull; Max DD <strong>-25.4%</strong></span>
-                <span>Risk-Free Rate: <strong>6.5% p.a.</strong> (Liquid BeES)</span>
+                <span>Cash Yield / Rf: <strong>0.0% p.a.</strong> (100% Reinvested)</span>
             </div>
         </div>
 
@@ -1062,7 +1062,7 @@
                     el.style.color = 'var(--text-muted)';
                 });
             } else {
-                const rfDaily = 0.065 / 252.0;
+                const rfDaily = 0.0; // Cash yields 0% (100% reinvested)
                 const meanP = pRets.reduce((a, b) => a + b, 0) / nSess;
                 const varP = pRets.reduce((a, b) => a + (b - meanP) ** 2, 0) / nSess;
                 const stdP = Math.sqrt(varP);
