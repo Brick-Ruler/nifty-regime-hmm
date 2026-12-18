@@ -1,101 +1,101 @@
 {
-  "timestamp": "2026-12-17 10:49:38",
+  "timestamp": "2026-12-18 10:23:37",
   "source": "FALLBACK_EXCHANGE_FEED",
   "stocks": {
     "PERSISTENT.NS": {
-      "cmp": 6195.0,
-      "prev_close": 6292.5,
-      "change_pct": -1.55
+      "cmp": 6429.0,
+      "prev_close": 6195.0,
+      "change_pct": 3.78
     },
     "COFORGE.NS": {
-      "cmp": 2258.0,
+      "cmp": 2330.0,
       "prev_close": 2258.0,
-      "change_pct": 0.0
+      "change_pct": 3.19
     },
     "CHOLAFIN.NS": {
-      "cmp": 1741.9,
-      "prev_close": 1745.7,
-      "change_pct": -0.22
+      "cmp": 1760.6,
+      "prev_close": 1741.9,
+      "change_pct": 1.07
     },
     "FEDERALBNK.NS": {
-      "cmp": 346.0,
-      "prev_close": 344.5,
-      "change_pct": 0.44
+      "cmp": 343.0,
+      "prev_close": 346.0,
+      "change_pct": -0.87
     },
     "INDHOTEL.NS": {
-      "cmp": 892.3,
-      "prev_close": 907.0,
-      "change_pct": -1.62
+      "cmp": 904.7,
+      "prev_close": 892.3,
+      "change_pct": 1.39
     },
     "EIHOTEL.NS": {
-      "cmp": 365.1,
-      "prev_close": 375.0,
-      "change_pct": -2.64
+      "cmp": 362.85,
+      "prev_close": 365.1,
+      "change_pct": -0.62
     },
     "BALKRISIND.NS": {
-      "cmp": 2369.4,
-      "prev_close": 2396.6,
-      "change_pct": -1.13
+      "cmp": 2435.0,
+      "prev_close": 2369.4,
+      "change_pct": 2.77
     },
     "DIXON.NS": {
-      "cmp": 12680.0,
-      "prev_close": 12507.0,
-      "change_pct": 1.38
+      "cmp": 12942.0,
+      "prev_close": 12680.0,
+      "change_pct": 2.07
     },
     "COLPAL.NS": {
-      "cmp": 1698.0,
-      "prev_close": 1724.4,
-      "change_pct": -1.53
+      "cmp": 1715.0,
+      "prev_close": 1698.0,
+      "change_pct": 1.0
     },
     "GLAXO.NS": {
-      "cmp": 2817.6,
-      "prev_close": 2817.5,
-      "change_pct": 0.0
+      "cmp": 2799.5,
+      "prev_close": 2817.6,
+      "change_pct": -0.64
     },
     "MARICO.NS": {
-      "cmp": 957.35,
-      "prev_close": 950.1,
-      "change_pct": 0.76
+      "cmp": 972.0,
+      "prev_close": 957.35,
+      "change_pct": 1.53
     },
     "TORNTPHARM.NS": {
-      "cmp": 5176.5,
-      "prev_close": 5184.5,
-      "change_pct": -0.15
+      "cmp": 5264.0,
+      "prev_close": 5176.5,
+      "change_pct": 1.69
     },
     "KANSAINER.NS": {
-      "cmp": 192.49,
-      "prev_close": 193.18,
-      "change_pct": -0.36
+      "cmp": 187.5,
+      "prev_close": 192.49,
+      "change_pct": -2.59
     },
     "MGL.NS": {
-      "cmp": 1117.4,
-      "prev_close": 1120.1,
-      "change_pct": -0.24
+      "cmp": 1119.8,
+      "prev_close": 1117.4,
+      "change_pct": 0.21
     },
     "COROMANDEL.NS": {
-      "cmp": 2095.5,
-      "prev_close": 2055.9,
-      "change_pct": 1.93
+      "cmp": 2120.0,
+      "prev_close": 2095.5,
+      "change_pct": 1.17
     },
     "PETRONET.NS": {
-      "cmp": 335.5,
-      "prev_close": 326.3,
-      "change_pct": 2.82
+      "cmp": 340.05,
+      "prev_close": 335.5,
+      "change_pct": 1.36
     }
   },
   "nifty": {
-    "cmp": 25660.25,
-    "prev_close": 25931.5,
-    "change_pct": -1.05
+    "cmp": 25728.55,
+    "prev_close": 25666.7,
+    "change_pct": 0.24
   },
   "vix": {
-    "cmp": 14.16,
-    "prev_close": 14.97,
-    "change_pct": -5.39
+    "cmp": 13.39,
+    "prev_close": 14.16,
+    "change_pct": -5.44
   },
   "midcap150": {
-    "cmp": 235.66,
-    "prev_close": 235.25,
-    "change_pct": 0.17
+    "cmp": 236.64,
+    "prev_close": 235.66,
+    "change_pct": 0.42
   }
 }
