@@ -800,42 +800,42 @@
   "equity_pnl_pct": 1.93,
   "total_account_nav": 103128.18,
   "weekend_sentinel": {
-    "timestamp": "2026-12-14 11:28:54 IST",
+    "timestamp": "2026-12-21 01:12:07 IST",
     "risk_flag": "CRITICAL_BLACK_SWAN",
     "action_directive": "PRE_ARM_DEFENSE_AT_OPEN",
     "reasons": [
-      "S&P 500 Futures plunged -2.20% (<= -2.0% threshold)"
+      "Crude Oil spiked +6.06% (>= +6.0% energy shock)"
     ],
     "macro_snapshot": {
       "S&P 500 Futures": {
         "symbol": "ES=F",
-        "price": 7104.75,
-        "chg_pct": -2.2
+        "price": 7372.0,
+        "chg_pct": 6.86
       },
       "Nasdaq 100 Futures": {
         "symbol": "NQ=F",
-        "price": 26378.0,
-        "chg_pct": -1.88
+        "price": 28118.25,
+        "chg_pct": 9.2
       },
       "Crude Oil (WTI/Macro)": {
         "symbol": "CL=F",
-        "price": 77.89,
-        "chg_pct": -5.02
+        "price": 80.69,
+        "chg_pct": 6.06
       },
       "US CBOE VIX": {
         "symbol": "^VIX",
-        "price": 23.25,
-        "chg_pct": -0.04
+        "price": 17.39,
+        "chg_pct": -29.34
       },
       "Gold (Safe Haven)": {
         "symbol": "GC=F",
-        "price": 3726.8,
-        "chg_pct": -1.97
+        "price": 3677.9,
+        "chg_pct": -1.61
       },
       "USD / INR": {
         "symbol": "INR=X",
-        "price": 92.21,
-        "chg_pct": -0.56
+        "price": 92.3,
+        "chg_pct": -0.09
       }
     }
   },
