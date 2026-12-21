@@ -391,7 +391,7 @@
             <div class="prob-section">
                 <div class="prob-labels">
                     <span style="color: var(--green);">P(Calm Bull): <span class="mono" id="val-p-calm">95.2%</span></span>
-                    <span style="color: var(--text-muted); font-size: 11px;">Defensive Trigger Barrier: 65% Panic</span>
+                    <span style="color: var(--text-muted); font-size: 11px;">Defensive Trigger Barrier: 70% Panic (3d Confirm)</span>
                     <span style="color: var(--red);">P(Panic Bear): <span class="mono" id="val-p-panic">4.8%</span></span>
                 </div>
                 <div class="prob-bar-container">
@@ -563,7 +563,7 @@
                 <div class="card-panel-title" id="defensive-panel-title">
                     <span>🛡️</span> 8 Defensive Fortresses (Standby Reserve • 0 Shares Held)
                 </div>
-                <span id="defensive-panel-sub" style="font-size: 11px; color: var(--text-muted);">Activates only if P(Panic) breaches 65% at 03:15 PM EOD</span>
+                <span id="defensive-panel-sub" style="font-size: 11px; color: var(--text-muted);">Activates only if P(Panic) holds &gt; 70% for 3 consecutive EOD closes</span>
             </div>
 
             <div class="standby-grid" id="defensive-grid">
@@ -889,10 +889,10 @@
                 if (defTitle && defSub) {
                     if (isDef) {
                         defTitle.innerHTML = `<span>🛡️</span> 8 Defensive Fortresses (ACTIVE IN PORTFOLIO)`;
-                        defSub.innerText = `Deployed at 03:15 PM EOD because P(Panic) breached 65% threshold`;
+                        defSub.innerText = `Deployed at 03:15 PM EOD after P(Panic) held > 70% for 3 days (Exits <= 35%)`;
                     } else {
                         defTitle.innerHTML = `<span>🛡️</span> 8 Defensive Fortresses (Standby Reserve • 0 Shares Held)`;
-                        defSub.innerText = `Activates only if P(Panic) breaches 65% at 03:15 PM EOD`;
+                        defSub.innerText = `Activates only if P(Panic) holds > 70% for 3 consecutive EOD closes`;
                     }
                 }
             }

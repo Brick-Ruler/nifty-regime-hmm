@@ -562,11 +562,17 @@ def run_eod_agent():
     p_calm = round((u0 / total_u) * 100.0, 1)
     p_panic = round((u1 / total_u) * 100.0, 1)
 
-    # 3. Hysteresis Decision Rule
+    # 3. Hysteresis Decision Rule (OPT_A6: 3-Day >70.0% Persistence to Enter Defense / 1-Day <=35.0% to Exit)
     prev_regime = ledger['active_regime']
-    if prev_regime.startswith("AGGRESSIVE") and p_panic > 65.0:
+    if ri.get('prior_date') == today_str and 'day_start_panic_streak' in ri:
+        base_panic_streak = int(ri.get('day_start_panic_streak', 0))
+    else:
+        base_panic_streak = int(ri.get('panic_streak', 0))
+    panic_streak = (base_panic_streak + 1) if p_panic > 70.0 else 0
+
+    if prev_regime.startswith("AGGRESSIVE") and panic_streak >= 3:
         new_regime = "DEFENSIVE QUALITY"
-    elif prev_regime.startswith("DEFENSIVE") and p_panic <= 40.0:
+    elif prev_regime.startswith("DEFENSIVE") and p_panic <= 35.0:
         new_regime = "AGGRESSIVE GROWTH"
     else:
         new_regime = "AGGRESSIVE GROWTH" if prev_regime.startswith("AGGRESSIVE") else "DEFENSIVE QUALITY"
@@ -636,7 +642,7 @@ def run_eod_agent():
             f"<strong>Market Mood is Panic / High Vol:</strong> India VIX spiked to <strong>{vix_price:.2f} ({vix_ret:+4.2f}%)</strong> with NIFTY at {nifty_ret:+4.2f}%."
         )
         reasoning_points.append(
-            f"<strong>Quantitative Probability:</strong> P(Panic) = {p_panic:.1f}% (> 65.0%)."
+            f"<strong>Quantitative Probability:</strong> P(Panic) = {p_panic:.1f}% (> 70.0% for 3 consecutive closes)."
         )
         reasoning_points.append(
             f"<strong>Volatility Target & Defense:</strong> 20-Day Realized Vol is <strong>{realized_vol_20d:.1f}%</strong>. "
@@ -913,14 +919,15 @@ def run_eod_agent():
     alpha = round(equity_return_pct - nifty_total_return, 2)
 
     if new_regime != "DEFENSIVE QUALITY":
+        streak_note = f" (Panic watch: {panic_streak}/3 days > 70%)" if panic_streak > 0 else ""
         thinking_msg = (
-            f"Hamilton forward filter indicates {p_calm:.1f}% Calm Bull confidence. With 20-day realized volatility ({realized_vol_20d:.1f}%) "
+            f"Hamilton forward filter indicates {p_calm:.1f}% Calm Bull confidence{streak_note}. With 20-day realized volatility ({realized_vol_20d:.1f}%) "
             f"safely under the 21.0% target, the system maintains 100% equity concentration in the 8 Aggressive Champions with zero cash drag."
         )
     elif regime_flipped:
-        thinking_msg = f"P(Panic) breached the 65.0% threshold ({p_panic:.1f}%). Deployed 8 Defensive Fortresses for portfolio capital protection."
+        thinking_msg = f"P(Panic) held above 70.0% for 3 consecutive closes ({p_panic:.1f}%). Deployed 8 Defensive Fortresses for portfolio capital protection."
     else:
-        thinking_msg = f"Holding 16-stock Defensive Fortress shield (P(Panic) = {p_panic:.1f}%). Waiting for P(Panic) <= 40.0% to rotate back to Aggressive Champions."
+        thinking_msg = f"Holding 16-stock Defensive Fortress shield (P(Panic) = {p_panic:.1f}%). Waiting for P(Panic) <= 35.0% to rotate back to Aggressive Champions."
 
     ledger['regime_intel'] = {
         'active_regime': f"CALM BULL (AGGRESSIVE GROWTH)" if new_regime != "DEFENSIVE QUALITY" else "PANIC BEAR (DEFENSIVE FORTRESS)",
@@ -928,7 +935,11 @@ def run_eod_agent():
         'p_panic': round(p_panic, 1),
         'prior_date': today_str,
         'day_start_prior': [round(prior[0], 4), round(prior[1], 4)],
-        'panic_threshold': 65.0,
+        'panic_threshold': 70.0,
+        'panic_confirm_days': 3,
+        'calm_exit_threshold': 35.0,
+        'panic_streak': panic_streak,
+        'day_start_panic_streak': base_panic_streak,
         'realized_vol_20d': round(realized_vol_20d, 2),
         'target_vol': 21.0,
         'equity_weight_pct': round(new_eq_w * 100, 1),
@@ -1158,7 +1169,7 @@ def run_eod_agent():
             <div class="card">
                 <div class="card-title">
                     <span>4. Quantitative Rationale & Model State</span>
-                    <span style="font-size: 11px; color: #64748b;">P(Calm): <strong style="color: #16a34a;">{p_calm:.1f}%</strong> | P(Panic): <strong style="color: #dc2626;">{p_panic:.1f}%</strong> (Barrier: 65%)</span>
+                    <span style="font-size: 11px; color: #64748b;">P(Calm): <strong style="color: #16a34a;">{p_calm:.1f}%</strong> | P(Panic): <strong style="color: #dc2626;">{p_panic:.1f}%</strong> (Barrier: 70% • 3d)</span>
                 </div>
                 <ul class="reasoning">
                     {bullets_html}
