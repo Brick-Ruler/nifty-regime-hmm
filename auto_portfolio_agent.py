@@ -215,9 +215,10 @@ def is_valid_execution_window(mode):
             print(f"[TIME GATE] Current time {now_ist.strftime('%H:%M IST')} is outside Morning Gap window (09:15-10:15 IST). Execution suppressed.")
             return False
     elif mode == "eod":
-        # EOD Rebalance Window: 14:45 to 16:30 IST (885 to 990 minutes)
-        if not (885 <= total_mins <= 990):
-            print(f"[TIME GATE] Current time {now_ist.strftime('%H:%M IST')} is outside EOD Rebalance window (14:45-16:30 IST). Execution suppressed.")
+        # EOD Rebalance Window: 14:45 to 23:59 IST (885 to 1439 minutes)
+        # Allows delayed GitHub Actions crons to complete same-day EOD after market close.
+        if not (885 <= total_mins <= 1439):
+            print(f"[TIME GATE] Current time {now_ist.strftime('%H:%M IST')} is outside EOD Rebalance window (14:45-23:59 IST). Execution suppressed.")
             return False
 
     return True
@@ -514,6 +515,10 @@ def run_eod_agent():
         return
     with open(LEDGER_FILE, 'r', encoding='utf-8') as f:
         ledger = json.load(f)
+
+    if "--force" not in sys.argv and ledger.get('history') and ledger['history'][-1].get('date') == today_str:
+        print(f"[IDEMPOTENCY GATE] EOD already recorded for {today_str}. Skipping duplicate run.")
+        return
 
     # 1. Fetch live market signals (fall back to last recorded ledger close, never hardcoded Nov price)
     last_hist = ledger.get('history', [{}])[-1] if ledger.get('history') else {}

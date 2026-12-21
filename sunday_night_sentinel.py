@@ -67,14 +67,13 @@ def is_valid_sunday_window():
         return True
     ist_tz = timezone(timedelta(hours=5, minutes=30))
     now_ist = datetime.now(timezone.utc).astimezone(ist_tz)
-    # 6 = Sunday
-    if now_ist.weekday() != 6:
-        print(f"[TIME GATE] Non-Sunday detected (Day {now_ist.weekday()}). Sunday sentinel suppressed.")
-        return False
+    # Accept Sunday 20:30-23:59 IST OR Monday 00:00-08:30 IST (when US futures are live)
+    wd = now_ist.weekday()
     total_mins = now_ist.hour * 60 + now_ist.minute
-    # Window: 20:30 to 23:00 IST (1230 to 1380 mins)
-    if not (1230 <= total_mins <= 1380):
-        print(f"[TIME GATE] Current time {now_ist.strftime('%H:%M IST')} outside Sunday window (20:30-23:00 IST).")
+    is_sun_eve = (wd == 6 and total_mins >= 1230)
+    is_mon_pre = (wd == 0 and total_mins <= 510)
+    if not (is_sun_eve or is_mon_pre):
+        print(f"[TIME GATE] Current time {now_ist.strftime('%a %H:%M IST')} outside Sunday/Mon-Pre window (Sun 20:30 - Mon 08:30 IST).")
         return False
     return True
 
@@ -83,13 +82,13 @@ def fetch_macro_snapshot():
     for label, sym in MACRO_FUTURES.items():
         try:
             encoded = urllib.parse.quote(sym)
-            url = f"https://query1.finance.yahoo.com/v8/finance/chart/{encoded}?range=5d&interval=1d"
+            url = f"https://query1.finance.yahoo.com/v8/finance/chart/{encoded}?range=1d&interval=5m"
             req = urllib.request.Request(url, headers={"User-Agent": "Mozilla/5.0"})
             with urllib.request.urlopen(req, timeout=6) as resp:
                 data = json.loads(resp.read().decode("utf-8"))
                 meta = data["chart"]["result"][0]["meta"]
                 cmp = meta.get("regularMarketPrice")
-                prev = meta.get("chartPreviousClose") or meta.get("previousClose")
+                prev = meta.get("previousClose") or meta.get("chartPreviousClose")
                 chg = ((cmp - prev) / prev) * 100.0 if (cmp is not None and prev) else 0.0
                 snapshot[label] = {
                     "symbol": sym,
