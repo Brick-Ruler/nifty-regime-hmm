@@ -1,5 +1,5 @@
 {
-  "timestamp": "2026-12-22 11:06:57",
+  "timestamp": "2026-12-22 17:14:57",
   "source": "FALLBACK_EXCHANGE_FEED",
   "stocks": {
     "PERSISTENT.NS": {
@@ -85,13 +85,13 @@
   },
   "nifty": {
     "cmp": 25465.2,
-    "prev_close": 25562.55,
-    "change_pct": -0.38
+    "prev_close": 25728.6,
+    "change_pct": -1.02
   },
   "vix": {
     "cmp": 13.38,
-    "prev_close": 13.62,
-    "change_pct": -1.75
+    "prev_close": 13.39,
+    "change_pct": -0.1
   },
   "midcap150": {
     "cmp": 232.35,
