@@ -1,5 +1,5 @@
 {
-  "timestamp": "2026-12-24 11:14:33",
+  "timestamp": "2026-12-24 13:15:23",
   "source": "FALLBACK_EXCHANGE_FEED",
   "stocks": {
     "PERSISTENT.NS": {
@@ -90,8 +90,8 @@
   },
   "vix": {
     "cmp": 12.65,
-    "prev_close": 13.62,
-    "change_pct": -7.09
+    "prev_close": 13.38,
+    "change_pct": -5.42
   },
   "midcap150": {
     "cmp": 231.57,
