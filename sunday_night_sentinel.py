@@ -161,7 +161,14 @@ def run_sunday_sentinel():
     with open(LEDGER_FILE, "r", encoding="utf-8") as f:
         ledger = json.load(f)
 
+    # Monday target date for this weekend cycle (Sun +1d, Mon +0d)
+    mon_cycle = (now_ist + timedelta(days=(0 if now_ist.weekday() == 0 else 1))).strftime("%Y-%m-%d")
+    if "--force" not in sys.argv and ledger.get("weekend_sentinel", {}).get("cycle_date") == mon_cycle:
+        print(f"[IDEMPOTENCY GATE] Weekend Sentinel already ran for cycle {mon_cycle}. Skipping duplicate.")
+        return
+
     ledger["weekend_sentinel"] = {
+        "cycle_date": mon_cycle,
         "timestamp": now_str,
         "risk_flag": risk_flag,
         "action_directive": directive,

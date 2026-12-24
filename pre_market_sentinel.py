@@ -174,13 +174,20 @@ def run_premarket_sentinel():
     print("=" * 80)
     print("   NIFTY PRE-MARKET STRATEGIC SENTINEL & NEWS FILTER (08:50 AM IST)   ")
     print("=" * 80)
-    now_str = datetime.now().strftime('%Y-%m-%d %H:%M:%S')
-    today_display = datetime.now().strftime('%d %b %Y')
-    print(f"Timestamp: {now_str}")
+    from datetime import timezone, timedelta
+    now_ist = datetime.now(timezone.utc).astimezone(timezone(timedelta(hours=5, minutes=30)))
+    now_str = now_ist.strftime('%Y-%m-%d %H:%M:%S')
+    today_ist = now_ist.strftime('%Y-%m-%d')
+    today_display = now_ist.strftime('%d %b %Y')
+    print(f"Timestamp: {now_str} IST")
 
     # Load Ledger
     with open(LEDGER_FILE, 'r', encoding='utf-8') as f:
         ledger = json.load(f)
+
+    if "--force" not in sys.argv and ledger.get('premarket_last_date') == today_ist:
+        print(f"[IDEMPOTENCY GATE] Pre-Market Brief already dispatched for {today_ist}. Skipping duplicate.")
+        return
 
     # 1. Fetch Global Cues
     print("Fetching Global Macro Risk Radar...")
@@ -397,6 +404,10 @@ def run_premarket_sentinel():
 
     with open(PREMARKET_HTML_FILE, 'w', encoding='utf-8') as f:
         f.write(email_html)
+
+    ledger['premarket_last_date'] = today_ist
+    with open(LEDGER_FILE, 'w', encoding='utf-8') as f:
+        json.dump(ledger, f, indent=2)
 
     subject = f"🌅 Pre-Market Intelligence Brief: NIFTY Opening Playbook ({today_display})"
     send_email_report(subject, email_html)
