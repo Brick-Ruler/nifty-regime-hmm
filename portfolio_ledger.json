@@ -10,7 +10,7 @@
     "target_annualized_vol": 21.0,
     "rebalance_deadband": 0.15,
     "rolling_lookback_sessions": 20,
-    "current_portfolio_realized_vol": 15.66,
+    "current_portfolio_realized_vol": 15.98,
     "current_equity_weight": 1.0,
     "current_liquid_cash_weight": 0.0,
     "status": "NORMAL_FULL_EXPOSURE",
@@ -503,35 +503,42 @@
       "nifty_close": 25280.4,
       "midcap_close": 231.57,
       "regime": "AGGRESSIVE GROWTH"
+    },
+    {
+      "date": "2026-12-25",
+      "value": 100624.09,
+      "nifty_close": 25280.4,
+      "midcap_close": 231.57,
+      "regime": "AGGRESSIVE GROWTH"
     }
   ],
-  "last_updated": "2026-12-24 18:45:21",
+  "last_updated": "2026-12-25 15:15:20",
   "day_pnl": -1501.33,
   "day_pnl_pct": -1.49,
   "overall_pnl": 624.09,
   "overall_pnl_pct": 0.62,
   "regime_intel": {
     "active_regime": "CALM BULL (AGGRESSIVE GROWTH)",
-    "p_calm": 82.5,
-    "p_panic": 17.5,
-    "prior_date": "2026-12-24",
+    "p_calm": 80.8,
+    "p_panic": 19.2,
+    "prior_date": "2026-12-25",
     "day_start_prior": [
-      0.894,
-      0.106
+      0.825,
+      0.175
     ],
     "panic_threshold": 70.0,
     "panic_confirm_days": 3,
     "calm_exit_threshold": 35.0,
     "panic_streak": 0,
     "day_start_panic_streak": 0,
-    "realized_vol_20d": 15.66,
+    "realized_vol_20d": 15.98,
     "target_vol": 21.0,
     "equity_weight_pct": 100.0,
     "cash_weight_pct": 0.0,
     "nifty_cmp": 25280.4,
     "midcap_cmp": 231.57,
     "vix_cmp": 12.65,
-    "model_thinking": "Hamilton forward filter indicates 82.5% Calm Bull confidence. With 20-day realized volatility (15.7%) safely under the 21.0% target, the system maintains 100% equity concentration in the 8 Aggressive Champions with zero cash drag."
+    "model_thinking": "Hamilton forward filter indicates 80.8% Calm Bull confidence. With 20-day realized volatility (16.0%) safely under the 21.0% target, the system maintains 100% equity concentration in the 8 Aggressive Champions with zero cash drag."
   },
   "invested_equity_cost": 99834.11,
   "current_equity_value": 100459.8,
