@@ -619,5 +619,6 @@
     ]
   },
   "initial_midcap150_close": 231.87,
-  "realized_pnl_net": -1.6
+  "realized_pnl_net": -1.6,
+  "premarket_last_date": "2026-12-25"
 }
