@@ -546,7 +546,8 @@
   "equity_pnl_pct": 0.63,
   "total_account_nav": 100624.09,
   "weekend_sentinel": {
-    "timestamp": "2026-12-21 15:58:07 IST",
+    "cycle_date": "2026-12-28",
+    "timestamp": "2026-12-28 05:00:25 IST",
     "risk_flag": "NOMINAL",
     "action_directive": "HOLD_CALM_BULL",
     "reasons": [
@@ -555,33 +556,33 @@
     "macro_snapshot": {
       "S&P 500 Futures": {
         "symbol": "ES=F",
-        "price": 7402.5,
-        "chg_pct": 0.41
+        "price": 7475.5,
+        "chg_pct": -0.25
       },
       "Nasdaq 100 Futures": {
         "symbol": "NQ=F",
-        "price": 28307.5,
-        "chg_pct": 0.67
+        "price": 28155.5,
+        "chg_pct": -0.41
       },
       "Crude Oil (WTI/Macro)": {
         "symbol": "CL=F",
-        "price": 80.57,
-        "chg_pct": -0.15
+        "price": 80.36,
+        "chg_pct": -0.7
       },
       "US CBOE VIX": {
         "symbol": "^VIX",
-        "price": 17.77,
-        "chg_pct": 2.19
+        "price": 14.82,
+        "chg_pct": 0.0
       },
       "Gold (Safe Haven)": {
         "symbol": "GC=F",
-        "price": 3662.7,
-        "chg_pct": -0.41
+        "price": 3643.5,
+        "chg_pct": -0.09
       },
       "USD / INR": {
         "symbol": "INR=X",
-        "price": 92.36,
-        "chg_pct": 0.07
+        "price": 92.93,
+        "chg_pct": 0.11
       }
     }
   },
