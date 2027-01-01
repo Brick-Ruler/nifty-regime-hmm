@@ -562,7 +562,7 @@ def run_eod_agent():
     p_calm = round((u0 / total_u) * 100.0, 1)
     p_panic = round((u1 / total_u) * 100.0, 1)
 
-    # 3. Hysteresis Decision Rule (OPT_A6: 3-Day >70.0% Persistence to Enter Defense / 1-Day <=35.0% to Exit)
+    # 3. Hysteresis Decision Rule (3-Day Panic Confirmation: >70.0% for 3 closes to Enter Defense / <=35.0% for 1 close to Exit)
     prev_regime = ledger['active_regime']
     if ri.get('prior_date') == today_str and 'day_start_panic_streak' in ri:
         base_panic_streak = int(ri.get('day_start_panic_streak', 0))
@@ -579,7 +579,7 @@ def run_eod_agent():
 
     regime_flipped = (new_regime != prev_regime)
 
-    # 3b. Volatility Targeting Overlay (Calibrated B: Target = 21.0%, 15% Deadband, Asymmetric Shield)
+    # 3b. Volatility Targeting Overlay (Asymmetric Volatility Target: 21.0% Target, 15% Deadband)
     vol_cfg = ledger.get('volatility_targeting', {
         'target_annualized_vol': 21.0,
         'rebalance_deadband': 0.15,
@@ -594,7 +594,7 @@ def run_eod_agent():
     deadband = vol_cfg.get('rebalance_deadband', 0.15)
     current_eq_w = vol_cfg.get('current_equity_weight', 1.0)
 
-    # Calibrated B: Full 100% equity compounding in Calm Bull mode unless realized vol exceeds extreme ceiling (24.15%)
+    # Asymmetric Volatility Target: Full 100% equity compounding in Calm Bull mode unless realized vol exceeds extreme ceiling (24.15%)
     # In Panic Bear regime, scales equity down to preserve capital
     if new_regime == "DEFENSIVE QUALITY" or realized_vol_20d > (tgt_vol * 1.15):
         raw_target_eq_w = min(1.0, round(tgt_vol / max(realized_vol_20d, 5.0), 4))
@@ -1211,7 +1211,7 @@ def run_eod_agent():
 
 if __name__ == "__main__":
     if "--morning-check" in sys.argv:
-        print("[DECOMMISSIONED - PATH A] Morning trading breaker eliminated to prevent whipsaw friction. Execution occurs solely at 03:15 PM EOD.")
+        print("[DECOMMISSIONED - EOD-Only Execution] Morning trading breaker eliminated to prevent whipsaw friction. Execution occurs solely at 03:15 PM EOD.")
         sys.exit(0)
     else:
         run_eod_agent()

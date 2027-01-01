@@ -15,7 +15,7 @@ OUTPUT_FILE = os.path.join(BASE_DIR, "live_quotes.json")
 
 SYMBOLS = [
     '^NSEI', '^INDIAVIX', 'MID150BEES.NS',
-    # 8 Aggressive Champions (Option B Top-5 Sector Rotation)
+    # 8 Aggressive Champions (Top-5 Sector Momentum Rotation)
     'PERSISTENT.NS', 'COFORGE.NS', 'CHOLAFIN.NS', 'FEDERALBNK.NS',
     'INDHOTEL.NS', 'EIHOTEL.NS', 'BALKRISIND.NS', 'DIXON.NS',
     # 8 Distinct Defensive Fortresses
@@ -142,7 +142,7 @@ def process_pending_cash_deployment(ledger_path=None):
     now_str = now_ist.strftime('%Y-%m-%d %H:%M')
     ledger.setdefault('trade_log', []).append({
         'date': now_str,
-        'action': 'CASH_DEPLOYMENT_COMBO_A',
+        'action': 'OPENING_CASH_SWEEP',
         'orders': executed_orders,
         'fee': fee,
         'remaining_cash': ledger['cash_buffer']

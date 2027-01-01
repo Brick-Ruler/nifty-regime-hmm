@@ -1,5 +1,5 @@
 """
-Institutional Master Universe & Sector Rotation Screener (Option B)
+Institutional Master Universe & Sector Rotation Screener (Top-5 Sector Momentum)
 ===================================================================
 Architecture:
 - Top-5 Leading Macro Economic Sectors (ranked by 6M relative momentum)
@@ -377,7 +377,7 @@ MASTER_UNIVERSE = {
 
 def print_master_universe_summary():
     print("=" * 95)
-    print("INSTITUTIONAL MASTER UNIVERSE AUDIT: OPTION B (TOP-5 SECTOR ROTATION)")
+    print("INSTITUTIONAL MASTER UNIVERSE AUDIT: TOP-5 SECTOR MOMENTUM ROTATION")
     print("=" * 95)
 
     print("\n[A] 8 AGGRESSIVE CHAMPIONS (BULL STATE: 12.5% EACH ACROSS TOP 5 SECTORS)")
