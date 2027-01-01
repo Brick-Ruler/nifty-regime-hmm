@@ -488,6 +488,7 @@
                     <div><div style="font-size: 10px; color: var(--text-muted);">TREYNOR RATIO</div><div class="mono" id="ratio-treynor" style="font-size: 14px; font-weight: 700; margin-top: 2px;">Warming up</div></div>
                     <div><div style="font-size: 10px; color: var(--text-muted);">JENSEN'S ALPHA</div><div class="mono" id="ratio-jensen" style="font-size: 14px; font-weight: 700; margin-top: 2px;">Warming up</div></div>
                 </div>
+                <div id="benchmark-compare-wrap" style="margin-top: 12px; padding-top: 10px; border-top: 1px solid rgba(255,255,255,0.06); overflow-x: auto;"></div>
             </div>
 
             <div style="font-size: 11px; color: var(--text-muted); display: flex; justify-content: space-between; flex-wrap: wrap; gap: 8px;">
@@ -1023,18 +1024,40 @@
             let wins = 0;
             const pRets = [];
             const mRets = [];
+            const nRets = [];
+            let midPeak = hist.length > 0 ? (hist[0].midcap_close || 231.87) : 231.87;
+            let midMaxDD = 0;
+            let nifPeak = hist.length > 0 ? (hist[0].nifty_close || 25387.4) : 25387.4;
+            let nifMaxDD = 0;
 
             for (let i = 0; i < hist.length; i++) {
                 const v = hist[i].value;
                 if (v > peak) peak = v;
                 const dd = ((v - peak) / peak) * 100.0;
                 if (dd < maxDD) maxDD = dd;
+
+                const mv = hist[i].midcap_close;
+                if (mv) {
+                    if (mv > midPeak) midPeak = mv;
+                    const mdd = ((mv - midPeak) / midPeak) * 100.0;
+                    if (mdd < midMaxDD) midMaxDD = mdd;
+                }
+                const nv = hist[i].nifty_close;
+                if (nv) {
+                    if (nv > nifPeak) nifPeak = nv;
+                    const ndd = ((nv - nifPeak) / nifPeak) * 100.0;
+                    if (ndd < nifMaxDD) nifMaxDD = ndd;
+                }
+
                 if (i > 0) {
                     const rp = (hist[i].value - hist[i - 1].value) / hist[i - 1].value;
                     pRets.push(rp);
                     if (rp >= 0) wins++;
                     if (hist[i].midcap_close && hist[i - 1].midcap_close) {
                         mRets.push((hist[i].midcap_close - hist[i - 1].midcap_close) / hist[i - 1].midcap_close);
+                    }
+                    if (hist[i].nifty_close && hist[i - 1].nifty_close) {
+                        nRets.push((hist[i].nifty_close - hist[i - 1].nifty_close) / hist[i - 1].nifty_close);
                     }
                 }
             }
@@ -1093,6 +1116,76 @@
                 document.getElementById('ratio-beta').innerText = beta.toFixed(2);
                 document.getElementById('ratio-treynor').innerText = treynor.toFixed(2);
                 document.getElementById('ratio-jensen').innerText = `${jensen >= 0 ? '+' : ''}${jensen.toFixed(1)}%`;
+
+                const calcSeriesStats = (arr) => {
+                    if (!arr || arr.length < 2) return { vol: 0, sharpe: 0, sortino: 0, beta: 0, jensen: 0 };
+                    const len = arr.length;
+                    const mu = arr.reduce((a, b) => a + b, 0) / len;
+                    const sd = Math.sqrt(arr.reduce((a, b) => a + (b - mu) ** 2, 0) / len);
+                    const ds = Math.sqrt(arr.reduce((a, b) => a + (b < rfDaily ? (b - rfDaily) ** 2 : 0), 0) / len);
+                    const sh = sd > 0 ? ((mu - rfDaily) / sd) * Math.sqrt(252) : 0;
+                    const so = ds > 0 ? ((mu - rfDaily) / ds) * Math.sqrt(252) : 0;
+                    let b = 1.0, ja = 0.0;
+                    if (len === nSess) {
+                        let c = 0, vm = 0;
+                        for (let i = 0; i < nSess; i++) {
+                            c += (pRets[i] - meanP) * (arr[i] - mu);
+                            vm += (arr[i] - mu) ** 2;
+                        }
+                        b = vm > 0 ? c / vm : 1.0;
+                        ja = ((meanP - rfDaily) - b * (mu - rfDaily)) * 252 * 100.0;
+                    }
+                    return { vol: sd * Math.sqrt(252) * 100.0, sharpe: sh, sortino: so, beta: b, jensen: ja };
+                };
+                const mStats = calcSeriesStats(mRets);
+                const nStats = calcSeriesStats(nRets);
+                const portVol = stdP * Math.sqrt(252) * 100.0;
+                const cmpWrap = document.getElementById('benchmark-compare-wrap');
+                if (cmpWrap) {
+                    cmpWrap.innerHTML = `
+                    <table style="font-size:11px; width:100%; border-collapse:collapse;">
+                        <thead>
+                            <tr style="color:var(--text-muted); border-bottom:1px solid rgba(255,255,255,0.08);">
+                                <th style="text-align:left; padding:5px 6px;">Portfolio vs Index (${nSess}d)</th>
+                                <th class="text-right" style="padding:5px 6px;">Cum Return</th>
+                                <th class="text-right" style="padding:5px 6px;">Ann. Vol</th>
+                                <th class="text-right" style="padding:5px 6px;">Sharpe</th>
+                                <th class="text-right" style="padding:5px 6px;">Sortino</th>
+                                <th class="text-right" style="padding:5px 6px;">Max DD</th>
+                                <th class="text-right" style="padding:5px 6px;">Port &beta; / Jensen &alpha;</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr style="font-weight:700; color:#fff; background:rgba(16,185,129,0.08);">
+                                <td style="padding:6px;">⚡ Your Portfolio</td>
+                                <td class="text-right mono" style="padding:6px; color:${portRetPct >= 0 ? 'var(--green)' : 'var(--red)'};">${fmtSignPct(portRetPct)}</td>
+                                <td class="text-right mono" style="padding:6px;">${portVol.toFixed(1)}%</td>
+                                <td class="text-right mono" style="padding:6px;">${sharpe.toFixed(2)}</td>
+                                <td class="text-right mono" style="padding:6px;">${sortino.toFixed(2)}</td>
+                                <td class="text-right mono" style="padding:6px;">${maxDD.toFixed(2)}%</td>
+                                <td class="text-right mono" style="padding:6px; color:var(--text-muted);">—</td>
+                            </tr>
+                            <tr style="color:var(--text-secondary);">
+                                <td style="padding:6px;">📊 Nifty Midcap 150</td>
+                                <td class="text-right mono" style="padding:6px; color:${midRetPct >= 0 ? 'var(--green)' : 'var(--red)'};">${fmtSignPct(midRetPct)}</td>
+                                <td class="text-right mono" style="padding:6px;">${mStats.vol.toFixed(1)}%</td>
+                                <td class="text-right mono" style="padding:6px;">${mStats.sharpe.toFixed(2)}</td>
+                                <td class="text-right mono" style="padding:6px;">${mStats.sortino.toFixed(2)}</td>
+                                <td class="text-right mono" style="padding:6px;">${midMaxDD.toFixed(2)}%</td>
+                                <td class="text-right mono" style="padding:6px;">&beta; ${mStats.beta.toFixed(2)} • <span style="color:${mStats.jensen >= 0 ? 'var(--green)' : 'var(--red)'};">${mStats.jensen >= 0 ? '+' : ''}${mStats.jensen.toFixed(1)}%</span></td>
+                            </tr>
+                            <tr style="color:var(--text-secondary);">
+                                <td style="padding:6px;">🏛️ NIFTY 50</td>
+                                <td class="text-right mono" style="padding:6px; color:${niftyRetPct >= 0 ? 'var(--green)' : 'var(--red)'};">${fmtSignPct(niftyRetPct)}</td>
+                                <td class="text-right mono" style="padding:6px;">${nStats.vol.toFixed(1)}%</td>
+                                <td class="text-right mono" style="padding:6px;">${nStats.sharpe.toFixed(2)}</td>
+                                <td class="text-right mono" style="padding:6px;">${nStats.sortino.toFixed(2)}</td>
+                                <td class="text-right mono" style="padding:6px;">${nifMaxDD.toFixed(2)}%</td>
+                                <td class="text-right mono" style="padding:6px;">&beta; ${nStats.beta.toFixed(2)} • <span style="color:${nStats.jensen >= 0 ? 'var(--green)' : 'var(--red)'};">${nStats.jensen >= 0 ? '+' : ''}${nStats.jensen.toFixed(1)}%</span></td>
+                            </tr>
+                        </tbody>
+                    </table>`;
+                }
             }
         }
 
