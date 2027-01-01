@@ -5,6 +5,12 @@ on:
     # Backup trigger: 03:20 AM UTC is 08:50 AM IST
     - cron: '20 3 * * 1-5'
   workflow_dispatch:
+    inputs:
+      force:
+        description: 'Force execution outside pre-market window'
+        required: false
+        default: false
+        type: boolean
 
 permissions:
   contents: write
